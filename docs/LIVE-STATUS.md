@@ -3,9 +3,16 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-10-31, for the dashboard header and Account notice cleanup on `main`. The production deployment is triggered by the push; completion has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-28, for the CV export merge from `dev` to `main`. The production deployment is triggered by the push; completion has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
 
-## Latest release: header and Account cleanup
+## Latest release: CV export
+
+- Merges `375025b`: authenticated, on-demand PDF downloads for every plan and Word downloads for Pro, built from saved portfolio content without AI or stored export files.
+- Dashboard downloads include a contact-details toggle and an omissions report. CV export is not advertised in the pricing feature list pending production verification.
+- Validation: `npm run verify` passed (type-check, LLM boundary, 1,924 tests across 83 files, and production build).
+- No migration or new environment variable. Signed-in production downloads and deployment completion remain unverified.
+
+## Previous release: header and Account cleanup
 
 - My Portfolio's identity-header action row shows only Refresh. Other tabs retain the plan badge and View live/Publish controls.
 - Account omits the generic e-mail refund-guarantee notice. Refund policy, eligibility checks, deadlines, request controls and payment processing are unchanged.
