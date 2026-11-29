@@ -7,6 +7,8 @@ Implementation update (2026-11-29): PDF and Word export shipped in `1a32cc2`; th
 
 Production confirmation (2026-11-29): the owner confirmed that both PDF and Word downloads work on the live site. The homepage now lists the formats through `FEATURES` (PDF on every plan, Word on Pro), with a matching FAQ. Checkout inherits the same feature copy. This does not announce MCP export or change pricing.
 
+Header refinement (2026-11-29): both PDF and Word center the name, role/headline and contact details. Profile links share a compact, wrapping row of clickable short addresses (without `https://` or `www.`), not repeated "LinkedIn:"/"GitHub:" labels. Full destinations are retained in hyperlinks; visible paths, queries and fragments are not truncated. The body stays left-aligned and single-column; embedded PDF fonts and `ccmp: false` are unchanged.
+
 ## 0. Four findings that change the brief
 
 1. **There is no "job-application-kit" in the repo.** A search of lib, app, components and docs finds no kit, no ATS rule list and no cover-letter code. The only ATS wording is in marketing copy. So the ATS rules are NOT reusable; section 3 writes them down as the spec, and they should be added to the repo as `lib/cv/ats-rules.md` or a header comment. If the kit lives in another project or chat, paste it and section 3 gets replaced by it.
@@ -56,7 +58,7 @@ portfolios.content (jsonb)
 - Plain section headings in the words ATS parsers expect: "Experience", "Education", "Skills", "Projects", "Certifications", "Awards". No clever headings.
 - Embedded Noto Sans (or chosen font), 10 to 11 pt body, no text in images, no icons, no tables, no text boxes, no header/footer carrying content, real bullets (a real list in DOCX, a `•` glyph in text order in the PDF).
 - Dates in one consistent format as stored (`period` is free text; do not reparse).
-- Links printed as plain URLs, not only as link annotations.
+- Profile links use visible short URLs with full hyperlink destinations; project and award links remain printed in full. Header centering does not affect the body's left-aligned reading order.
 - Page breaks never split a bullet; an experience entry may split between pages.
 - No photo (ATS and bias reasons). Documented as a deliberate choice.
 

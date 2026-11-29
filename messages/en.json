@@ -31,13 +31,14 @@
   },
   "verify": {
     "title": "Check your email",
-    "body": "We sent a 6-digit code to {email}. Enter it here.",
+    "body": "Check the email sent to {email}. Enter the 6-digit code, or use the confirmation link in that email.",
     "code": "6-digit code",
     "confirm": "Confirm",
     "resend": "Send a new code",
     "resendIn": "Send a new code in {seconds}s",
     "resent": "A new code is on its way.",
-    "wrongEmail": "Wrong address? Use a different account"
+    "wrongEmail": "Wrong address? Use a different account",
+    "alreadyConfirmed": "Already confirmed through the email link? Sign in"
   },
   "import": {
     "title": "Start from what you have",
@@ -108,8 +109,12 @@
   },
   "confirm": {
     "title": "Confirm your email",
+    "body": "Finish confirming your email to continue to LivePortfolio.",
+    "finishing": "Checking your confirmation and signing you in…",
     "button": "Confirm my email",
-    "failed": "That link has expired or was already used.",
+    "failed": "That link is invalid, has expired or was already used. If you already confirmed your email, sign in. Otherwise, request a new confirmation email.",
+    "missing": "This link has no confirmation details. If you already confirmed your email, sign in with your email and password. Otherwise, request a new confirmation email.",
+    "resend": "Get a new confirmation email",
     "back": "Back to sign in"
   },
   "errors": {

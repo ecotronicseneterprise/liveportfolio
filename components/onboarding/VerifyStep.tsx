@@ -75,6 +75,7 @@ export default function VerifyStep() {
       </form>
       <Turnstile onToken={setCaptcha} resetSignal={captchaReset} />
       <div style={{ marginTop: 'var(--lp-s4)', display: 'grid', justifyItems: 'start' }}>
+        <a className="lp-link" href="/create/account?mode=signin">{t('verify.alreadyConfirmed')}</a>
         <button className="lp-link" disabled={busy || left > 0} onClick={resend}>
           {left > 0 ? t('verify.resendIn', { seconds: left }) : t('verify.resend')}
         </button>

@@ -1,7 +1,7 @@
 // CV as a Word document. Built to be EDITED: named styles (Title, Heading 1 for sections, Heading 2 for each role or project, List Bullet) and
 // real Word lists, so the person can restyle everything from the Styles pane. Calibri is not embedded: Word draws it itself (it covers the
 // Yoruba letters), and the file stays small and editable. One column, no tables, no text boxes, no images, no header or footer content.
-import { AlignmentType, BorderStyle, Document, LevelFormat, Packer, Paragraph, TextRun } from 'docx'
+import { AlignmentType, BorderStyle, Document, ExternalHyperlink, LevelFormat, Packer, Paragraph, TextRun, UnderlineType } from 'docx'
 import { hasSection, SECTION_TITLE, type CvModel, type CvSection } from './model'
 
 const FONT = 'Calibri'
@@ -13,10 +13,26 @@ const bullet = (text: string) => new Paragraph({ style: 'ListBullet', numbering:
 
 export async function renderDocx(model: CvModel): Promise<Buffer> {
   const children: Paragraph[] = []
-  if (model.name) children.push(new Paragraph({ style: 'Title', children: [new TextRun({ text: model.name })] }))
-  for (const t of model.title) children.push(plain(t, { size: 23 }))
-  if (model.contactLine.length) children.push(plain(model.contactLine.join('  |  ')))
-  for (const l of model.links) children.push(plain(l, { after: 0 }))
+  if (model.name) children.push(new Paragraph({ style: 'Title', alignment: AlignmentType.CENTER, children: [new TextRun({ text: model.name })] }))
+  model.title.forEach((t, i) => children.push(new Paragraph({
+    alignment: AlignmentType.CENTER, spacing: { after: 40 },
+    children: [new TextRun({ text: t, size: i === 0 ? 23 : 21 })],
+  })))
+  if (model.contactLine.length) children.push(new Paragraph({
+    alignment: AlignmentType.CENTER, spacing: { after: 40 },
+    children: [new TextRun({ text: model.contactLine.join('  |  '), size: 19 })],
+  }))
+  if (model.links.length) {
+    const links: Array<TextRun | ExternalHyperlink> = []
+    model.links.forEach((link, i) => {
+      if (i) links.push(new TextRun({ text: '  |  ', size: 19 }))
+      links.push(new ExternalHyperlink({
+        link: link.href,
+        children: [new TextRun({ text: link.text, size: 19, color: '1F4E79', underline: { type: UnderlineType.SINGLE } })],
+      }))
+    })
+    children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: links }))
+  }
 
   const draw: Record<CvSection, () => void> = {
     summary: () => { for (const p of model.summary) children.push(plain(p, { after: 80 })) },

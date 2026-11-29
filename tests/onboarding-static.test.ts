@@ -71,6 +71,15 @@ describe('rollout flag and leftovers', () => {
     const src = fs.readFileSync(path.join(ROOT, 'app/auth/confirm/page.tsx'), 'utf8')
     expect(src).not.toMatch(/onboardingEnabled/)
   })
+  it('the branded signup template supplies the code and a scanner-safe first-party link, not the provider verification endpoint', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'supabase/templates/confirm-signup.html'), 'utf8')
+    expect(html).toContain('{{ .Token }}')
+    expect(html).toContain('{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}')
+    expect(html).toContain('type=email')
+    expect(html).toContain('{{ .RedirectTo | urlquery }}')
+    expect(html).not.toContain('{{ .ConfirmationURL }}')
+    expect(html).not.toMatch(/<script|powered by Supabase/i)
+  })
   it('the old, broken PKCE callback route is gone and nothing links to it', () => {
     expect(fs.existsSync(path.join(ROOT, 'app/auth/callback/route.ts'))).toBe(false)
     expect(files.filter((f) => f.src.includes('/auth/callback')).map((f) => f.rel)).toEqual([])

@@ -41,7 +41,7 @@ async function docxParts(buf: Buffer) {
 
 /** Every string the model prints, in print order, so the same list drives both formats. */
 function printed(m: CvModel): string[] {
-  const out: string[] = [m.name, ...m.title, ...m.contactLine, ...m.links]
+  const out: string[] = [m.name, ...m.title, ...m.contactLine, ...m.links.map((link) => link.text)]
   for (const k of m.order) {
     if (!hasSection(m, k)) continue
     if (k === 'summary') out.push(...m.summary)
@@ -156,6 +156,78 @@ describe.each(FIXTURES)('CV export: %s', (_label, content) => {
   }, 30000)
 })
 
+describe('CV export: compact centered header', () => {
+  const content = {
+    ...SAMPLE_PEOPLE.engineer,
+    name: 'Ada Chinyere Okonkwo',
+    role: 'AI Systems Engineer',
+    headline: 'Building search tools and evaluation systems for teams shipping reliable software.',
+    linkedin_url: 'https://www.linkedin.com/in/ada-okonkwo',
+    github_url: 'https://github.com/ada-okonkwo',
+    website_url: `https://ada.example.com/${'portfolio/'.repeat(12)}?view=projects&year=2026#selected`,
+  }
+  const { model } = buildCvModel(content, { includeContact: true })
+
+  it.each(['A4', 'LETTER'] as const)('%s: centers every header row, wraps long addresses, and keeps full clickable destinations', async (size) => {
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+    const loadingTask = pdfjs.getDocument({ data: new Uint8Array(await renderPdf(model, size)), useSystemFonts: false })
+    const doc = await loadingTask.promise
+    const page = await doc.getPage(1)
+    const tc = await page.getTextContent()
+    const items = tc.items.filter((i): i is import('pdfjs-dist/types/src/display/api').TextItem => 'str' in i)
+    const bodyStart = items.findIndex((i) => i.str === 'Summary')
+    expect(bodyStart).toBeGreaterThan(0)
+    const header = items.slice(0, bodyStart).filter((i) => i.str.trim())
+    const pageWidth = page.getViewport({ scale: 1 }).width
+    const rows = new Map<number, { left: number; right: number; text: string }>()
+    for (const item of header) {
+      const y = Math.round(item.transform[5])
+      const left = item.transform[4]
+      const right = left + item.width
+      const row = rows.get(y)
+      rows.set(y, { left: Math.min(row?.left ?? left, left), right: Math.max(row?.right ?? right, right), text: (row?.text ?? '') + item.str })
+    }
+    for (const row of rows.values()) {
+      expect(row.left).toBeGreaterThanOrEqual(53)
+      expect(row.right).toBeLessThanOrEqual(pageWidth - 53)
+      expect(Math.abs((row.left + row.right) / 2 - pageWidth / 2)).toBeLessThan(1)
+    }
+    const text = squash(header.map((i) => i.str).join(' '))
+    expect(text).toContain(squash(model.name))
+    expect(text).not.toMatch(/https?:|www\.|LinkedIn:|GitHub:|Website:/)
+    const annotations = await page.getAnnotations()
+    for (const link of model.links) {
+      expect(text).toContain(squash(link.text))
+      expect(annotations.some((a) => a.subtype === 'Link' && a.url === link.href), link.href).toBe(true)
+    }
+    expect([...rows.values()].some((row) => row.text.includes('linkedin.com/in/ada-okonkwo') && row.text.includes('github.com/ada-okonkwo'))).toBe(true)
+    await loadingTask.destroy()
+  }, 30000)
+
+  it('Word centers only the header and puts short addresses in one wrapping paragraph of real hyperlinks', async () => {
+    const { xml, zip, text } = await docxParts(await renderDocx(model))
+    const paragraphs = xml.match(/<w:p[ >][\s\S]*?<\/w:p>/g) ?? []
+    const bodyStart = paragraphs.findIndex((p) => p.includes('w:val="Heading1"'))
+    expect(bodyStart).toBeGreaterThan(0)
+    for (const p of paragraphs.slice(0, bodyStart)) expect(p).toContain('<w:jc w:val="center"/>')
+    for (const p of paragraphs.slice(bodyStart)) expect(p).not.toContain('<w:jc w:val="center"/>')
+    const linkParagraphs = paragraphs.filter((p) => p.includes('<w:hyperlink'))
+    expect(linkParagraphs).toHaveLength(1)
+    expect(linkParagraphs[0].match(/<w:hyperlink /g)).toHaveLength(model.links.length)
+    const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+    for (const link of model.links) {
+      expect(text).toContain(link.text)
+      const url = new URL(link.href)
+      const anchor = url.hash.slice(1)
+      url.hash = ''
+      expect(rels).toContain(`Target="${url.href.replace(/&/g, '&amp;')}"`)
+      if (anchor) expect(linkParagraphs[0]).toContain(`w:anchor="${anchor}"`)
+    }
+    expect(rels).toContain('TargetMode="External"')
+    expect(text).toContain('year=2026#selected')
+  })
+})
+
 // ── structure ───────────────────────────────────────────────────────────────────────────────────────────────────────
 describe('CV export: ATS-safe structure', () => {
   const opts = { includeContact: true, url: 'https://liveportfolio.site/test' }
@@ -176,7 +248,7 @@ describe('CV export: ATS-safe structure', () => {
     expect(d.files.some((f) => /fonts\//.test(f)), 'fonts must not be embedded in the Word file').toBe(false)
   }, 30000)
 
-  it('PDF has no embedded image, no annotation-only text and one column (text runs left-aligned at the margin)', async () => {
+  it('PDF has no embedded image and keeps the body in one left-aligned column below the centered header', async () => {
     const { model } = buildCvModel(maximal(), opts)
     const pdf = await renderPdf(model)
     const raw = pdf.toString('latin1')
@@ -187,7 +259,10 @@ describe('CV export: ATS-safe structure', () => {
     expect(doc.numPages).toBeGreaterThan(1) // the maximal fixture spills over: page breaks happen
     const page = await doc.getPage(1)
     const tc = await page.getTextContent()
-    const xs = (tc.items as Array<{ str: string; transform: number[] }>).filter((i) => i.str.trim()).map((i) => Math.round(i.transform[4]))
+    const items = tc.items as Array<{ str: string; transform: number[] }>
+    const bodyStart = items.findIndex((i) => i.str === 'Summary')
+    expect(bodyStart).toBeGreaterThan(0)
+    const xs = items.slice(bodyStart).filter((i) => i.str.trim()).map((i) => Math.round(i.transform[4]))
     // one column: every text run starts at the left margin (54) or at the bullet indent (<= 76), never in a right-hand column
     expect(Math.max(...xs)).toBeLessThanOrEqual(80)
   }, 30000)
