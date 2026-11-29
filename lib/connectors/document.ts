@@ -1,8 +1,7 @@
 import { ConnectorResult, ImportError, LIMITS, Provenance, SourceName } from './types'
 import { structure } from './structure'
 import { httpUrl, isGithubLogin, isLinkedinProfileUrl } from './safe-url'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 
 export type DocKind = 'pdf' | 'docx'
 
@@ -89,7 +88,8 @@ function wordText(node: WordNode): string {
 export async function extractText(buf: Buffer, kind: DocKind): Promise<string> {
   if (kind === 'pdf') {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-    const pdfRoot = dirname(createRequire(join(process.cwd(), 'package.json')).resolve('pdfjs-dist/package.json'))
+    // These assets are traced into the function. Webpack rewrites require.resolve to a numeric module ID.
+    const pdfRoot = join(process.cwd(), 'node_modules', 'pdfjs-dist')
     const task = pdfjs.getDocument({
       data: new Uint8Array(buf), useSystemFonts: false, stopAtErrors: true,
       // PDF.js requires a trailing forward slash, including for local Windows paths.

@@ -89,6 +89,7 @@ Arbitrary breaks inside words are not guessed. No links are fetched and no extra
 - Only HTTP(S) targets without credentials and single-address `mailto:` links are accepted. Script/file actions and internal document jumps are ignored. Word external-file access is off; embedded images are not loaded. The extracted links go through the existing PII gateway before AI structuring; contact fields still come from local detection.
 - PDF.js is a production dependency and stays external to the Next.js bundle. Both import routes trace its worker, standard fonts and character maps into the serverless deployment. No database migration or new environment variable is required.
 - Regression checks use synthetic PDFs and Word files, mocked AI and no target fetching: embedded profiles/project links/mailto, repeated/concurrent PDF reads, six versus seven pages, scans, encryption and corrupt files.
+- Run `npm run check:import-build` after building (or use `npm run verify`). This calls both compiled upload handlers with a synthetic PDF and mocked AI, checking embedded profile links and the page-limit response. It catches production-only bundling failures that source tests cannot: Webpack rewrites `require.resolve()` into a numeric module ID, so resource paths must use the traced `node_modules/pdfjs-dist` directory instead. `NEXT_BUILD_DIR` selects an isolated build when needed.
 
 ## GitHub connector (rewritten)
 

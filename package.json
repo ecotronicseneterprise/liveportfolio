@@ -13,7 +13,8 @@
     "fixtures:snapshot": "node scripts/fixtures.mjs snapshot",
     "fixtures:diff": "node scripts/fixtures.mjs diff",
     "check:llm": "node scripts/check-llm-boundary.mjs",
-    "verify": "npm run typecheck && npm run check:llm && npm test && npm run build"
+    "check:import-build": "node tests/import-build.cjs",
+    "verify": "npm run typecheck && npm run check:llm && npm test && npm run build && npm run check:import-build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",

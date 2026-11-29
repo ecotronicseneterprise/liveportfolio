@@ -3,9 +3,15 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-11-29, for CV import link extraction. The production deployment is triggered by the push; completion of this release has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-29, for the compiled CV parser path hotfix. The production deployment is triggered by the push; completion of this release has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
 
-## Latest release: CV import link extraction
+## Latest release: compiled CV parser path hotfix
+
+- Fixes a regression in `9a6e172`: Webpack turned the PDF resource `require.resolve()` lookup into a numeric module ID, causing valid PDFs to receive the misleading corrupted/password-protected error. The reader now uses the traced `node_modules/pdfjs-dist` directory directly.
+- Reproduced the failure in the compiled API route before the fix. After the fix, both compiled import routes successfully recover embedded profile links from a synthetic PDF; the seven-page guard still rejects before AI. All external requests are mocked in this check.
+- Validation: production build, 91 focused tests, type-check, LLM boundary and the new `check:import-build` check passed. `npm run verify` now includes this compiled-handler regression check after building. No environment or database changes. Production upload confirmation remains outstanding.
+
+## Previous release: CV import link extraction
 
 - Recovers wrapped profile URLs and embedded PDF/Word hyperlinks, including labelled GitHub/LinkedIn links, project destinations and mailto addresses. Contact detection remains local; structured content and project links still pass through the existing PII/LLM gateway. No extra AI calls or link fetching.
 - PDF imports now use PDF.js instead of the older reader that failed on valid generated files. The worker, standard fonts and character maps are traced into both import routes. Requires Node 22.13+ or 24+; no migration or new environment variable. The six-page, 5 MB and text-length limits are unchanged.
