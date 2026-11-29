@@ -1336,6 +1336,11 @@ export default function DashboardPage() {
             <AssistantCard token={accessToken} isPro={isPro} userId={user?.id} onUpgrade={() => { setUpgradeProOnly(true); setShowUpgradeModal(true) }} />
           </div>
         )}
+        {activeTab === 'overview' && accessToken && portfolio?.id && (
+          <div className="mb-4">
+            <CvCard accessToken={accessToken} isPro={isPro} refreshKey={portfolio.edit_count} onUpgrade={() => setShowUpgradeModal(true)} />
+          </div>
+        )}
         {activeTab === 'overview' && isPro && isPublished && portfolio?.id && (
           <ProOverview
             portfolioId={portfolio.id}
@@ -1620,11 +1625,6 @@ export default function DashboardPage() {
                   </div>
                 </div>
               </div>
-            )}
-
-            {/* Your CV — every plan (a CV does not need a published page); Word is Pro */}
-            {accessToken && portfolio?.id && (
-              <CvCard accessToken={accessToken} isPro={isPro} refreshKey={portfolio.edit_count} onUpgrade={() => setShowUpgradeModal(true)} />
             )}
 
             {/* Portfolio progress */}
