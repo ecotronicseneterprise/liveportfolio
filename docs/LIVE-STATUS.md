@@ -3,12 +3,18 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-11-29, for the signup confirmation repair and PDF/Word header refinement. The production deployment is triggered by the push; completion of this release has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-29, for the eight-digit email verification fix. The production deployment is triggered by the push; completion of this release has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
 
-## Latest release: signup confirmation and CV headers
+## Latest release: eight-digit email verification
+
+- The owner confirmed link verification works and supplied a production email with an eight-digit code. The shared signup/passwordless validator now accepts exactly eight digits, retaining whitespace normalization and leading zeros. Both screens use matching eight-digit labels.
+- No Supabase OTP-length change or email-template replacement is needed; `{{ .Token }}` already supplies the project's code. Link verification is unchanged. Test the code route with a fresh email before clicking its link.
+- Validation: 104 focused auth/routing tests, 10 isolated Chromium tests, type-check and production build passed. The browser regression enters the full eight-digit code on the real signup verification component and checks the submitted token and onward navigation using synthetic auth; production code verification remains unverified.
+
+## Previous release: signup confirmation and CV headers
 
 - Default Supabase email-link callbacks now initialize the browser auth session and continue, instead of leaving a disabled confirmation button. Custom token-hash links still require an explicit click. Missing/expired links provide recovery and sign-in actions; verification copy supports both codes and links.
-- The white-and-blue signup email template includes the six-digit code and a first-party confirmation link. **The owner must install it and configure custom SMTP in Supabase; a Git push does not apply either setting.** Follow [social-signin-setup.md, section 5](social-signin-setup.md#5-email-me-a-code). Keep Confirm email ON. No SQL or new Vercel environment variable is required.
+- The white-and-blue signup email template includes the Supabase-issued code and a first-party confirmation link. **The owner must install it and configure custom SMTP in Supabase; a Git push does not apply either setting.** Follow [social-signin-setup.md, section 5](social-signin-setup.md#5-email-me-a-code). Keep Confirm email ON. No SQL or new Vercel environment variable is required.
 - PDF and Word headers center the name, title and contacts, with compact clickable short addresses. Complete link destinations are preserved; the body remains left-aligned. PDF embedded fonts and `ccmp: false` are unchanged.
 - Validation: 115 focused signup/cohort unit tests, 49 CV export tests, 9 isolated Chromium confirmation/email tests, type-check and production build passed. PDF and branded page/email screenshots reviewed. Actual inbox delivery, hosted Supabase settings and post-deploy signup/download checks remain owner-managed and unverified.
 
