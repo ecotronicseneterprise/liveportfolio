@@ -137,7 +137,7 @@ export async function resendCode(
 }
 
 /**
- * Confirms the e-mail with the 6-digit code. Which `type` name Supabase expects for sign-up confirmation has changed
+ * Confirms the e-mail with the 8-digit code issued by the production Supabase project. Which `type` name Supabase expects has changed
  * between versions ('signup' vs 'email'); try the current one and fall back once. Verify against the current docs.
  */
 export async function verifyCode(
@@ -145,7 +145,7 @@ export async function verifyCode(
   a: { email: string; code: string },
 ): Promise<{ ok: true } | { ok: false; code: ErrorCode; message: string }> {
   const token = a.code.replace(/\s+/g, '')
-  if (!/^\d{6}$/.test(token)) return { ok: false, code: 'code_invalid', message: 'Enter the 6-digit code.' }
+  if (!/^\d{8}$/.test(token)) return { ok: false, code: 'code_invalid', message: 'Enter the 8-digit code.' }
   try {
     let res = await auth.verifyOtp({ email: a.email, token, type: 'email' })
     if (res.error && classifyAuthError(res.error).code === 'code_invalid') {

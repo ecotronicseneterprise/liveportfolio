@@ -83,7 +83,7 @@ Deploy the application repair before installing the template below. Local valida
 2. Supabase project -> Authentication -> Email / Notifications -> SMTP Settings: enable custom SMTP. Sender name: **LivePortfolio**. Sender email: **noreply@liveportfolio.site**. Host: **smtp.resend.com**. Port: **465**. Username: **resend**. Password: the Resend API key, entered directly into the dashboard. Setting `RESEND_API_KEY` in Vercel alone does not configure Supabase Auth mail.
 3. Authentication -> URL Configuration: Site URL **https://liveportfolio.site**. Ensure the existing production redirect allow-list covers **https://liveportfolio.site/auth/confirm** and its query parameters (section 1). Do not change it to a localhost or preview URL.
 4. Authentication -> Email Templates -> **Confirm sign up**: subject **Your LivePortfolio verification code**. Replace the body with [confirm-signup.html](../supabase/templates/confirm-signup.html). Keep the Go template variables intact, including `{{ .Token }}`, `{{ .TokenHash }}`, `{{ .SiteURL }}` and `{{ .RedirectTo | urlquery }}`. The encoded redirect preserves a cohort's `next` value; the application accepts it only for its own `/auth/confirm` URL and validates the final path again.
-5. In the Email provider settings, keep confirmation enabled, use a **6-digit** OTP, and an expiry of **10 minutes**. Disable email link tracking in the mail provider for authentication mail.
+5. Keep email confirmation enabled and keep the project's current **8-digit** OTP. The owner confirmed that production emails contain eight digits; app validation and labels now match this. No OTP-length setting change is needed. Use an expiry of **10 minutes**. Disable email link tracking in the mail provider for authentication mail.
 6. Test with an owner-controlled fresh email: the sender must be LivePortfolio at the verified domain, the white-and-blue email must display the code, and entering it must finish signup. Request a fresh email and test its link separately (codes are single-use). Opening the branded link must show LivePortfolio's confirmation page; only clicking its button spends that token. Test expired links, resending and mobile too. Do not create accounts for other people as a test.
 
 For an account already stuck after clicking the old email: use `/create/account?mode=signin` with the same email and password first. If Supabase already confirmed the address this resumes the existing account; do not delete or recreate it. If it remains unconfirmed, request a fresh email after applying the settings above. Previously sent emails do not change.
@@ -93,7 +93,7 @@ Sources: [Supabase email templates](https://supabase.com/docs/guides/auth/auth-e
 ### Optional passwordless email sign-in
 
 Authentication → Email Templates → **Magic Link** (the template used for e-mail sign-in codes) and **Confirm signup**: include
-the 6-digit `{{ .Token }}` prominently (the app asks for the code in the same box; the link is a fallback to `/auth/confirm`).
+the 8-digit `{{ .Token }}` prominently (the app asks for the code in the same box; the link is a fallback to `/auth/confirm`).
 Keep OTP expiry at 10 minutes or less. Turnstile applies to code requests as well as passwords, so enforce it only after the
 old wizard is retired (its sign-up has no widget).
 

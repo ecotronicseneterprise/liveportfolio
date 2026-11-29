@@ -93,29 +93,29 @@ describe('signIn', () => {
 })
 
 describe('verify code and resend', () => {
-  it('rejects anything that is not 6 digits without calling Supabase', async () => {
+  it('rejects anything that is not 8 digits without calling Supabase', async () => {
     const auth = fakeAuth()
-    for (const c of ['', '12345', '1234567', 'abcdef', '12 34 5x']) {
+    for (const c of ['', '123456', '1234567', '123456789', 'abcdefgh', '1234 567x']) {
       expect(await verifyCode(auth, { email: creds.email, code: c })).toMatchObject({ ok: false, code: 'code_invalid' })
     }
     expect(auth.verifyOtp).not.toHaveBeenCalled()
   })
-  it('accepts spaces in a pasted code', async () => {
+  it.each(['12345678', '1234 5678', ' 12345678 ', '01234567'])('forwards the full eight-digit code, including leading zeros: %s', async (code) => {
     const auth = fakeAuth()
-    expect(await verifyCode(auth, { email: creds.email, code: '123 456' })).toEqual({ ok: true })
-    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: creds.email, token: '123456', type: 'email' })
+    expect(await verifyCode(auth, { email: creds.email, code })).toEqual({ ok: true })
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ email: creds.email, token: code.replace(/\s+/g, ''), type: 'email' })
   })
   it('falls back to type "signup" once when "email" is not accepted', async () => {
     const verifyOtp = vi.fn()
       .mockResolvedValueOnce({ data: { session: null }, error: err('Token has expired or is invalid') })
       .mockResolvedValueOnce({ data: { session: SESSION }, error: null })
     const auth = fakeAuth({ verifyOtp })
-    expect(await verifyCode(auth, { email: creds.email, code: '123456' })).toEqual({ ok: true })
+    expect(await verifyCode(auth, { email: creds.email, code: '12345678' })).toEqual({ ok: true })
     expect(verifyOtp.mock.calls.map((c) => (c[0] as { type: string }).type)).toEqual(['email', 'signup'])
   })
   it('expired or used code → code_invalid ("send a new code")', async () => {
     const auth = fakeAuth({ verifyOtp: vi.fn(async () => ({ data: { session: null }, error: err('Token has expired or is invalid') })) })
-    expect(await verifyCode(auth, { email: creds.email, code: '123456' })).toMatchObject({ ok: false, code: 'code_invalid' })
+    expect(await verifyCode(auth, { email: creds.email, code: '12345678' })).toMatchObject({ ok: false, code: 'code_invalid' })
   })
   it('resend carries the Turnstile token; errors map to codes', async () => {
     const auth = fakeAuth()

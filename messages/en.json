@@ -31,8 +31,8 @@
   },
   "verify": {
     "title": "Check your email",
-    "body": "Check the email sent to {email}. Enter the 6-digit code, or use the confirmation link in that email.",
-    "code": "6-digit code",
+    "body": "Check the email sent to {email}. Enter the 8-digit code, or use the confirmation link in that email.",
+    "code": "8-digit code",
     "confirm": "Confirm",
     "resend": "Send a new code",
     "resendIn": "Send a new code in {seconds}s",
