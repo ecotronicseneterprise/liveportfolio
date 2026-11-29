@@ -20,7 +20,7 @@ export const isProTemplate = (v: string): boolean => (PRO_TEMPLATES as readonly 
 export type FeatureStatus = 'available' | 'soon'
 export type FeatureId =
   | 'build_preview' | 'free_templates' | 'preview_all' | 'publish' | 'no_badge' | 'pro_templates'
-  | 'analytics' | 'qr' | 'weekly_score' | 'ai_assistant' | 'mcp' | 'github_sync'
+  | 'analytics' | 'qr' | 'weekly_score' | 'ai_assistant' | 'mcp' | 'github_sync' | 'cv_pdf' | 'cv_docx'
 
 export interface Feature {
   id: FeatureId
@@ -34,12 +34,14 @@ export const FEATURES: readonly Feature[] = [
   { id: 'build_preview', label: 'Build, edit and preview your portfolio privately', status: 'available', plans: ['free', 'basic', 'pro'] },
   { id: 'free_templates', label: `Switch between ${FREE_TEMPLATES.length} templates`, status: 'available', plans: ['free', 'basic', 'pro'] },
   { id: 'preview_all', label: 'Preview every template with your own details', status: 'available', plans: ['free', 'basic', 'pro'] },
+  { id: 'cv_pdf', label: 'Download your portfolio as a PDF CV', status: 'available', plans: ['free', 'basic', 'pro'] },
   { id: 'publish', label: 'Publish at your own address (liveportfolio.site/yourname)', status: 'available', plans: ['basic', 'pro'] },
   { id: 'no_badge', label: 'No LivePortfolio badge on your page', status: 'available', plans: ['pro'] },
   { id: 'pro_templates', label: `${PRO_TEMPLATES.length} more role-specific templates (${ALL_TEMPLATES.length} in total)`, status: 'available', plans: ['pro'] },
   { id: 'analytics', label: 'See who views your portfolio: country, source and timing', status: 'available', plans: ['pro'] },
   { id: 'qr', label: 'QR code for your portfolio', status: 'available', plans: ['pro'] },
   { id: 'weekly_score', label: 'Weekly personalized career insights', status: 'available', plans: ['pro'] },
+  { id: 'cv_docx', label: 'Download an editable Word CV (.docx)', status: 'available', plans: ['pro'] },
   { id: 'ai_assistant', label: 'Built-in assistant inside your dashboard', status: 'soon', plans: ['pro'] },
   { id: 'mcp', label: 'Edit your portfolio from Claude or ChatGPT', status: 'available', plans: ['pro'] },
   { id: 'github_sync', label: 'GitHub sync', status: 'soon', plans: ['pro'] },
@@ -91,11 +93,6 @@ export interface Entitlements {
   cvDocx: boolean
 }
 
-// The CV export is deliberately NOT in FEATURES yet: the pricing page, the checkout modal and the landing page render FEATURES, and nothing
-// may be advertised before the export has been verified on production (docs/cv-export-plan.md, rollout step 3). When it is announced, add
-// `cv_pdf` and `cv_docx` to FEATURES and derive these two from them like the others.
-const CV_PLANS: Record<'cvPdf' | 'cvDocx', readonly PlanId[]> = { cvPdf: ['free', 'basic', 'pro'], cvDocx: ['pro'] }
-
 const has =(plan: PlanId, id: FeatureId) => FEATURES.some((f) => f.id === id && f.status === 'available' && f.plans.includes(plan))
 
 export function entitlementsFor(plan: PlanId): Entitlements {
@@ -108,8 +105,8 @@ export function entitlementsFor(plan: PlanId): Entitlements {
     qr: has(plan, 'qr'),
     weeklyScore: has(plan, 'weekly_score'),
     noBadge: has(plan, 'no_badge'),
-    cvPdf: CV_PLANS.cvPdf.includes(plan),
-    cvDocx: CV_PLANS.cvDocx.includes(plan),
+    cvPdf: has(plan, 'cv_pdf'),
+    cvDocx: has(plan, 'cv_docx'),
   }
 }
 

@@ -20,6 +20,11 @@ import { studioFonts as landingFonts } from '@/components/blocks/looks/fonts-stu
 import { t } from '@/lib/onboarding/t'
 import PublishedCount from '@/components/PublishedCount'
 
+const CV_EXPORT_FAQ = {
+  q: 'Can I download a CV from my portfolio?',
+  a: 'Yes. Download a PDF CV on any plan, including Free. Pro also includes an editable Word (.docx) CV. Each download uses your saved portfolio, so save your changes first. Find Your CV under Dashboard > My Portfolio. You do not need to publish your portfolio to download a CV.',
+}
+
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -47,6 +52,11 @@ const faqJsonLd = {
         '@type': 'Answer',
         text: 'Building and previewing your portfolio is completely free — no credit card required. You only pay when you are ready to publish your portfolio live and make it shareable. Plans start from ₦15,000 for 12 months (about $10, charged in Naira).',
       },
+    },
+    {
+      '@type': 'Question',
+      name: CV_EXPORT_FAQ.q,
+      acceptedAnswer: { '@type': 'Answer', text: CV_EXPORT_FAQ.a },
     },
     {
       '@type': 'Question',
@@ -169,6 +179,7 @@ const FAQ_ITEMS: { q: string; a: ReactNode }[] = [
     q: 'Can I update my portfolio from ChatGPT or Claude?',
     a: 'Yes, on the Pro plan. Connect your assistant once, then tell it about a new job, certification or project and it adds it to your portfolio. Every change can be undone, and removals and new links need your approval. It cannot publish your portfolio or change your address.',
   },
+  CV_EXPORT_FAQ,
   {
     q: 'Can I use my own domain name with LivePortfolio?',
     a: 'Your portfolio publishes at liveportfolio.site/yourname by default. Custom domains are not available yet.',

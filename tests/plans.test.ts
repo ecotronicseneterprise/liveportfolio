@@ -60,7 +60,7 @@ describe('the plan matrix (lib/plans.ts)', () => {
   })
   it('Pricing lists: Basic adds only publishing; Pro adds the extras; nothing "soon" is included anywhere', () => {
     expect(newFeatures('basic').map((f) => f.id)).toEqual(['publish'])
-    expect(newFeatures('pro').map((f) => f.id)).toEqual(['no_badge', 'pro_templates', 'analytics', 'qr', 'weekly_score', 'mcp'])
+    expect(newFeatures('pro').map((f) => f.id)).toEqual(['no_badge', 'pro_templates', 'analytics', 'qr', 'weekly_score', 'cv_docx', 'mcp'])
     for (const p of PLANS) for (const f of includedFeatures(p)) expect(f.status).toBe('available')
     expect(comingSoon().map((f) => f.id).sort()).toEqual(['ai_assistant', 'github_sync'])
   })
@@ -79,6 +79,8 @@ describe('copy rules', () => {
     weekly_score: { file: 'app/api/score/route.ts', needle: /\.weeklyScore/ },
     mcp: { file: 'lib/mcp/access.ts', needle: /needs_pro/ }, // the assistant connection refuses accounts that are not Pro
     no_badge: { file: 'app/portfolio/[slug]/page.tsx', needle: /\.noBadge/ }, // the public page decides whether the badge is drawn
+    cv_pdf: { file: 'app/api/cv/route.ts', needle: /\.cvPdf/ },
+    cv_docx: { file: 'app/api/cv/route.ts', needle: /\.cvDocx/ },
   }
   it('every available feature has an implementing entitlement; no soon feature has one', () => {
     for (const f of features('available')) {
@@ -103,6 +105,15 @@ describe('copy rules', () => {
     expect(src).toMatch(/newFeatures\('basic'\)/)
     expect(src).toMatch(/newFeatures\('pro'\)/)
     expect(src).not.toMatch(/comingSoon|AI assistant|\bMCP\b|GitHub sync/i)
+  })
+  it('pricing advertises PDF on all three plans and editable Word only on Pro', () => {
+    const html = renderToStaticMarkup(createElement(PricingSection))
+    expect(html.match(/Download your portfolio as a PDF CV/g)).toHaveLength(3)
+    expect(html.match(/Download an editable Word CV \(\.docx\)/g)).toHaveLength(1)
+    for (const plan of PLANS) {
+      expect(includedFeatures(plan).some((f) => f.id === 'cv_pdf')).toBe(true)
+      expect(includedFeatures(plan).some((f) => f.id === 'cv_docx')).toBe(plan === 'pro')
+    }
   })
   it('no user-facing source claims a soon feature as included, or a custom domain, or the wrong template count', () => {
     const files = ['components/PricingSection.tsx', 'components/UpgradeModal.tsx', 'app/page.tsx', 'lib/email.ts', 'lib/email-drip.ts', 'app/api/email/welcome/route.ts', 'components/onboarding/ReviewStep.tsx']
