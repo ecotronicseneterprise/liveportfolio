@@ -12,7 +12,7 @@ import { buildCvModel, hasSection, type CvModel } from '@/lib/cv/model'
 import { renderPdf } from '@/lib/cv/pdf'
 import { renderDocx } from '@/lib/cv/docx'
 import { cvFilename, exportCv } from '@/lib/cv/export'
-import { entitlementsFor } from '@/lib/plans'
+import { entitlementsFor, includedFeatures } from '@/lib/plans'
 import { SAMPLE_PEOPLE, SPARSE } from '@/lib/blocks/sample'
 import type { PortfolioContent } from '@/components/templates/Minimal'
 
@@ -278,11 +278,11 @@ describe('CV export: access and wiring', () => {
     expect(src).toMatch(/Content-Disposition/)
     expect(src).not.toMatch(/console\.(log|error)\([^)]*content/)
   })
-  it('the export is not advertised anywhere yet (rollout step 3 comes after it is verified on production)', () => {
-    for (const f of ['lib/plans.ts', 'app/page.tsx', 'components/PricingSection.tsx', 'components/UpgradeModal.tsx', 'lib/email-drip.ts']) {
-      const src = read(f)
-      if (f === 'lib/plans.ts') expect(src).not.toMatch(/id: 'cv_/)
-      else expect(src, f).not.toMatch(/CV export|export (your|a) CV|download (your|a) CV/i)
+  it('advertised CV formats agree with the server entitlements for every plan', () => {
+    for (const plan of ['free', 'basic', 'pro'] as const) {
+      const advertised = includedFeatures(plan).map((f) => f.id)
+      expect(advertised.includes('cv_pdf')).toBe(entitlementsFor(plan).cvPdf)
+      expect(advertised.includes('cv_docx')).toBe(entitlementsFor(plan).cvDocx)
     }
   })
   it('the file name is lower-case ASCII, whatever the person is called', () => {

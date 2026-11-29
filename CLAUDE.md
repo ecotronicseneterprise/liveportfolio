@@ -392,7 +392,7 @@ Owner decision 2026-11-25: a CV generated from the portfolio is IN scope (the ol
 - Built from `toBlockData` (the page's own normaliser) in `lib/cv/model.ts`; renderers `lib/cv/pdf.ts` (pdfkit, embedded Noto Sans) and `lib/cv/docx.ts` (docx, Calibri, named styles, real lists). No AI, no `lib/llm`.
 - Completeness rule: everything stored is printed or listed in `report.omitted` with one reason from the closed set in `lib/cv/model.ts`. `tests/cv-export.test.ts` checks this on the real files (pdf.js text extraction, unzipped DOCX).
 - Do not "clean up" in `lib/cv/pdf.ts`: the font stays embedded (built-in PDF fonts cannot print ẹ ọ ṣ) and `ccmp` stays off (otherwise the text layer reads "Expẹriẹncẹ").
-- Not advertised yet: `cvPdf`/`cvDocx` are deliberately not in `FEATURES` (that list feeds the pricing page, checkout and landing). Add them only after the export is verified on production.
+- Owner confirmed PDF and Word downloads work on production (2026-11-29). `cv_pdf`/`cv_docx` are now in `FEATURES`, feeding homepage pricing and checkout; `cvPdf`/`cvDocx` entitlements derive from the same entries. PDF is included on every plan, Word on Pro only.
 - Rate limit is the in-process one (a backstop). A database-backed counter needs `cv_export` added to the `usage_events` kind check (a migration the owner decides on).
 
 ## Rate Limits

@@ -5,6 +5,8 @@ Reading of the request: "post" = PDF, "promo" = a launch post for this feature (
 
 Implementation update (2026-11-29): PDF and Word export shipped in `1a32cc2`; the sections below preserve the original proposal, not a claim that every rollout step shipped. PDF is available to Free, Basic and Pro; Word is Pro-only. A follow-up dashboard fix places "Your CV" in the shared My Portfolio area below the assistant card, outside the plan-specific overview layouts, so published Pro accounts also see it. Production confirmation of this fix remains with the owner after deployment. Publishing is not required to download a CV. MCP export remains unbuilt.
 
+Production confirmation (2026-11-29): the owner confirmed that both PDF and Word downloads work on the live site. The homepage now lists the formats through `FEATURES` (PDF on every plan, Word on Pro), with a matching FAQ. Checkout inherits the same feature copy. This does not announce MCP export or change pricing.
+
 ## 0. Four findings that change the brief
 
 1. **There is no "job-application-kit" in the repo.** A search of lib, app, components and docs finds no kit, no ATS rule list and no cover-letter code. The only ATS wording is in marketing copy. So the ATS rules are NOT reusable; section 3 writes them down as the spec, and they should be added to the repo as `lib/cv/ats-rules.md` or a header comment. If the kit lives in another project or chat, paste it and section 3 gets replaced by it.

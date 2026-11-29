@@ -3,9 +3,16 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-11-29, for the CV card visibility fix on `dev` and `main`. The production deployment is triggered by the push; completion has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-29, for the homepage CV feature announcement after the owner confirmed PDF and Word downloads on production. The production deployment is triggered by the push; completion of this homepage update has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
 
-## Latest release: CV downloads visible to published Pro accounts
+## Latest release: CV features on the homepage
+
+- Owner confirmed both PDF and Word downloads work on production on 2026-11-29.
+- Homepage pricing lists PDF CV downloads on Free, Basic and Pro, and editable Word CV downloads on Pro. The FAQ explains where to download and that publishing is not required.
+- `FEATURES` now drives both advertised formats and server entitlements; checkout inherits the same copy. No price, billing flow, migration or environment change. MCP export remains unbuilt.
+- Validation: type-check, 103 focused unit tests and production build passed. The built homepage was checked at 375px and 1440px: PDF appears on all three plans, Word only on Pro, no horizontal overflow, and the opened CV FAQ matches its structured data.
+
+## Previous release: CV downloads visible to published Pro accounts
 
 - "Your CV" now sits in the shared My Portfolio area below the assistant card, outside the plan-specific overview layouts. It is visible for every signed-in account with a saved portfolio, including published Pro accounts.
 - PDF remains available to every plan; Word remains Pro-only. No export, billing, migration or environment changes.
