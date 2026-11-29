@@ -1,7 +1,7 @@
 // Pure parts of the onboarding flow: state routing, safe redirects, slug helpers, the draft, generate retries.
 import { describe, expect, it, vi } from 'vitest'
 import { resolveState, routeFor, STEP_ALLOWS, STEP_PATHS, type AccountState, type DraftStatus, type ServerState } from '../lib/onboarding/state'
-import { safeNext } from '../lib/onboarding/safe-next'
+import { confirmationNext, safeNext } from '../lib/onboarding/safe-next'
 import { slugFromName, slugSuggestions } from '../lib/onboarding/slugify'
 import { SLUG_RE } from '../lib/slug'
 import {
@@ -52,6 +52,24 @@ describe('resolveState / routeFor', () => {
 describe('safeNext', () => {
   it.each(['/create', '/create/import', '/dashboard', '/preview/abc', '/reset-password?recovery=1', '/create?x=1#y'])('allows %s', (v) => {
     expect(safeNext(v)).toBe(v)
+  })
+
+  describe('confirmationNext', () => {
+    const origin = 'https://liveportfolio.site'
+    it('keeps direct next paths and gives recovery its password-reset destination', () => {
+      expect(confirmationNext(new URLSearchParams('next=/dashboard'), 'email', origin)).toBe('/dashboard')
+      expect(confirmationNext(new URLSearchParams(), 'recovery', origin)).toBe('/reset-password?recovery=1')
+    })
+    it('preserves an encoded cohort next from the branded email on another device', () => {
+      const next = '/create?bootcamp=cohort-1&name=Design%20School'
+      const query = new URLSearchParams({ redirect_to: `${origin}/auth/confirm?next=${encodeURIComponent(next)}` })
+      expect(confirmationNext(query, 'email', origin)).toBe(next)
+    })
+    it('rejects foreign origins, other callbacks, malformed URLs and unsafe nested paths', () => {
+      for (const redirect of ['https://evil.example/auth/confirm?next=/dashboard', `${origin}/auth/return?next=/dashboard`, 'not a URL', `${origin}/auth/confirm?next=https://evil.example`, `${origin}/auth/confirm?next=//evil.example`]) {
+        expect(confirmationNext(new URLSearchParams({ redirect_to: redirect }), 'email', origin)).toBe('/create')
+      }
+    })
   })
   it.each([
     'https://evil.example', '//evil.example', '/\\evil.example', 'javascript:alert(1)', '/create/../../etc', '/%2e%2e/admin', '/api/account/profile',

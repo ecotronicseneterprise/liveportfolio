@@ -26,3 +26,17 @@ export function safeNext(value: unknown, fallback = '/create'): string {
   const ok = ALLOWED_PREFIXES.some((p) => path === p || path.startsWith(p + '/'))
   return ok ? value : fallback
 }
+
+/** The branded email carries Supabase's RedirectTo so cohort links survive a change of device. */
+export function confirmationNext(query: URLSearchParams, type: string, origin: string): string {
+  const fallback = type === 'recovery' ? '/reset-password?recovery=1' : '/create'
+  if (query.has('next')) return safeNext(query.get('next'), fallback)
+  const redirect = query.get('redirect_to')
+  if (redirect && redirect.length <= 2000) {
+    try {
+      const url = new URL(redirect)
+      if (url.origin === origin && url.pathname === '/auth/confirm') return safeNext(url.searchParams.get('next'), fallback)
+    } catch { /* An invalid redirect never leaves the app. */ }
+  }
+  return fallback
+}

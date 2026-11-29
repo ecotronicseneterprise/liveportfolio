@@ -71,6 +71,27 @@ LinkedIn Developers → Create app (it must be associated with a LinkedIn Page y
 
 ## 5. "Email me a code"
 
+### Production email/password signup repair (2026-11-29)
+
+The default Supabase email contains a confirmation link, not the code our signup screen asks for. Its link verifies at Supabase and returns a browser session to `/auth/confirm`; the repaired page initializes the auth client and continues, rather than disabling a button while waiting for a nonexistent `token_hash`. Custom token-hash links still require an explicit click, so opening the page does not consume them.
+
+**The owner must apply these hosted settings; a Git push does not update Supabase templates or SMTP. Keep Confirm email ON.**
+
+Deploy the application repair before installing the template below. Local validation passed: 115 focused unit tests, type-check, production build and 9 isolated Chromium tests (including callback recovery, scanner-safe links and the email at 375px/640px). This is not a real inbox-delivery test.
+
+1. Resend: verify the `liveportfolio.site` sending domain (including its required DNS records). Obtain an API key authorized to send from it. Do not paste the key into source code or chat.
+2. Supabase project -> Authentication -> Email / Notifications -> SMTP Settings: enable custom SMTP. Sender name: **LivePortfolio**. Sender email: **noreply@liveportfolio.site**. Host: **smtp.resend.com**. Port: **465**. Username: **resend**. Password: the Resend API key, entered directly into the dashboard. Setting `RESEND_API_KEY` in Vercel alone does not configure Supabase Auth mail.
+3. Authentication -> URL Configuration: Site URL **https://liveportfolio.site**. Ensure the existing production redirect allow-list covers **https://liveportfolio.site/auth/confirm** and its query parameters (section 1). Do not change it to a localhost or preview URL.
+4. Authentication -> Email Templates -> **Confirm sign up**: subject **Your LivePortfolio verification code**. Replace the body with [confirm-signup.html](../supabase/templates/confirm-signup.html). Keep the Go template variables intact, including `{{ .Token }}`, `{{ .TokenHash }}`, `{{ .SiteURL }}` and `{{ .RedirectTo | urlquery }}`. The encoded redirect preserves a cohort's `next` value; the application accepts it only for its own `/auth/confirm` URL and validates the final path again.
+5. In the Email provider settings, keep confirmation enabled, use a **6-digit** OTP, and an expiry of **10 minutes**. Disable email link tracking in the mail provider for authentication mail.
+6. Test with an owner-controlled fresh email: the sender must be LivePortfolio at the verified domain, the white-and-blue email must display the code, and entering it must finish signup. Request a fresh email and test its link separately (codes are single-use). Opening the branded link must show LivePortfolio's confirmation page; only clicking its button spends that token. Test expired links, resending and mobile too. Do not create accounts for other people as a test.
+
+For an account already stuck after clicking the old email: use `/create/account?mode=signin` with the same email and password first. If Supabase already confirmed the address this resumes the existing account; do not delete or recreate it. If it remains unconfirmed, request a fresh email after applying the settings above. Previously sent emails do not change.
+
+Sources: [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates), [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [Resend SMTP for Supabase](https://resend.com/docs/send-with-supabase-smtp). These hosted settings and actual email delivery have not been changed or verified by this code patch.
+
+### Optional passwordless email sign-in
+
 Authentication → Email Templates → **Magic Link** (the template used for e-mail sign-in codes) and **Confirm signup**: include
 the 6-digit `{{ .Token }}` prominently (the app asks for the code in the same box; the link is a fallback to `/auth/confirm`).
 Keep OTP expiry at 10 minutes or less. Turnstile applies to code requests as well as passwords, so enforce it only after the

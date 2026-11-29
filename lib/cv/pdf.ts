@@ -61,14 +61,14 @@ export function renderPdf(model: CvModel, size: 'A4' | 'LETTER' = 'A4'): Promise
     doc.font(fontName).fontSize(size)
     return doc.heightOfString(text, { width, features: FEATURES, lineGap: GAP })
   }
-  const line = (text: string, o: { font?: 'Regular' | 'Bold'; size?: number; after?: number; x?: number; width?: number } = {}) => {
+  const line = (text: string, o: { font?: 'Regular' | 'Bold'; size?: number; after?: number; x?: number; width?: number; align?: 'left' | 'center'; link?: string } = {}) => {
     if (!text) return
     const fontName = o.font ?? 'Regular'
     const size = o.size ?? BODY
     const x = o.x ?? MARGIN
     const width = o.width ?? W
     keep(heightOf(text, width, fontName, size))
-    doc.font(fontName).fontSize(size).fillColor('#000000').text(text, x, doc.y, { width, features: FEATURES, lineGap: GAP })
+    doc.font(fontName).fontSize(size).fillColor(o.link ? '#1F4E79' : '#000000').text(text, x, doc.y, { width, features: FEATURES, lineGap: GAP, align: o.align ?? 'left', link: o.link, underline: Boolean(o.link) })
     if (o.after) doc.y += o.after
   }
   const bullet = (text: string) => {
@@ -91,10 +91,46 @@ export function renderPdf(model: CvModel, size: 'A4' | 'LETTER' = 'A4'): Promise
   }
 
   // ── header ──
-  if (model.name) line(model.name, { font: 'Bold', size: 20, after: 2 })
-  for (const t of model.title) line(t, { size: 11.5, after: 1 })
-  if (model.contactLine.length) line(model.contactLine.join('  |  '), { after: 1 })
-  for (const l of model.links) line(l, { after: 0 })
+  if (model.name) line(model.name, { font: 'Bold', size: 20, after: 3, align: 'center' })
+  model.title.forEach((t, i) => line(t, { size: i === 0 ? 11.5 : BODY, after: 2, align: 'center' }))
+  if (model.contactLine.length) line(model.contactLine.join('  |  '), { size: 9.5, after: 2, align: 'center' })
+
+  doc.font('Regular').fontSize(9.5)
+  const separator = '  |  '
+  const textWidth = (text: string) => doc.widthOfString(text, { features: FEATURES })
+  const separatorWidth = textWidth(separator)
+  let row: CvModel['links'] = []
+  let rowWidth = 0
+  const flushLinks = () => {
+    if (!row.length) return
+    keep(heightOf('Ag', W, 'Regular', 9.5))
+    const y = doc.y
+    let x = MARGIN + (W - rowWidth) / 2
+    row.forEach((link, i) => {
+      if (i) {
+        doc.fillColor('#000000').text(separator, x, y, { lineBreak: false, features: FEATURES })
+        x += separatorWidth
+      }
+      doc.fillColor('#1F4E79').text(link.text, x, y, { lineBreak: false, features: FEATURES, link: link.href, underline: true })
+      x += textWidth(link.text)
+    })
+    doc.y = y + heightOf('Ag', W, 'Regular', 9.5) + 2
+    row = []
+    rowWidth = 0
+  }
+  for (const link of model.links) {
+    const width = textWidth(link.text)
+    if (row.length && rowWidth + separatorWidth + width > W) flushLinks()
+    if (width > W) {
+      line(link.text, { size: 9.5, after: 2, align: 'center', link: link.href })
+    } else {
+      rowWidth += (row.length ? separatorWidth : 0) + width
+      row.push(link)
+    }
+  }
+  flushLinks()
+  doc.x = MARGIN
+  doc.y += 4
 
   // ── sections ──
   const draw: Record<CvSection, () => void> = {

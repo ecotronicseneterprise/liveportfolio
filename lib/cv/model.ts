@@ -36,8 +36,8 @@ export interface CvModel {
   title: string[]
   /** e-mail, phone, WhatsApp, location: the line under the name. */
   contactLine: string[]
-  /** LinkedIn, GitHub and the person's other public profiles, as "Label: address". */
-  links: string[]
+  /** Short visible addresses with full hyperlink destinations; paths and query strings are never truncated. */
+  links: Array<{ text: string; href: string }>
   summary: string[]
   experience: CvRole[]
   skills: Array<{ category: string; items: string[] }>
@@ -93,7 +93,11 @@ export function buildCvModel(content: Partial<PortfolioContent> | null | undefin
     if (opts.includeContact) contactLine.push(item.text)
     else note('contact', item.label, 'contact_excluded')
   }
-  const links = d.contact.filter((c) => !(privateKinds as readonly string[]).includes(c.kind)).map((c) => `${c.label}: ${c.href}`)
+  const links = d.contact.filter((c) => !(privateKinds as readonly string[]).includes(c.kind)).map((c) => ({
+    // ContactItem.text is capped at 60 characters and drops queries; CVs must keep the complete address.
+    text: c.href.replace(/^https?:\/\/(?:www\.)?/i, ''),
+    href: c.href,
+  }))
   // A stored social address that is not a plain web address is dropped by the contact list; say so instead of dropping it silently.
   for (const [field, kind] of SOCIAL_FIELDS) {
     if (s(raw[field], 300) && !contactByKind.has(kind)) note('links', kind, 'link_not_valid')
