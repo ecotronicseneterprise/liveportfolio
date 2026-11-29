@@ -18,6 +18,17 @@ type Mode = 'file' | 'github' | 'paste'
 
 const CARD = 'lp-card'
 
+function importErrorMessage(status: number, data: unknown): string {
+  const message = typeof data === 'object' && data && 'message' in data && typeof (data as { message?: unknown }).message === 'string'
+    ? (data as { message: string }).message
+    : ''
+  if (status === 429) return t('import.limit')
+  if (status === 404 && typeof data === 'object' && data && 'error' in data && (data as { error?: unknown }).error === 'disabled') {
+    return t('import.disabled')
+  }
+  return message || t('import.failed')
+}
+
 /**
  * The import step: four equal blocks (2 x 2): Upload CV, GitHub username or link, Paste text, Fill in manually.
  * Every call carries the Bearer token (the routes are authenticated and limited per user for it).
@@ -66,7 +77,7 @@ export default function ImportStep() {
       const res = await fetch(url, { method: 'POST', body: fd, headers: { Authorization: `Bearer ${token}` } })
       const data = await res.json().catch(() => ({}))
       if (res.status === 401) return void router.replace(accountUrl('/create/import'))
-      if (!res.ok) return setError(res.status === 429 ? t('import.limit') : res.status === 404 && data?.error === 'disabled' ? t('import.disabled') : t('import.failed'))
+      if (!res.ok) return setError(importErrorMessage(res.status, data))
       const imp = (data.draft ?? data) as Partial<ImportDraft>
       flow.saveDraft(draftFromImport(imp, flow.draft))
       router.push('/create/review')

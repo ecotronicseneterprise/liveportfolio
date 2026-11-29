@@ -146,6 +146,11 @@ describe('every network call in the flow that needs a login carries the Bearer t
     expect(src).toMatch(/normalizeGithubInput\(github\)/)
     expect(src).toMatch(/res\.status === 401\) return void router\.replace\(accountUrl/)
   })
+  it('the import step surfaces the API message for 422 parse failures instead of always showing the generic fallback', () => {
+    const src = read('components/onboarding/ImportStep.tsx')
+    expect(src).toMatch(/return message \|\| t\('import\.failed'\)/)
+    expect(src).toMatch(/if \(!res\.ok\) return setError\(importErrorMessage\(res\.status, data\)\)/)
+  })
 })
 
 // ── GitHub input ────────────────────────────────────────────────────────────────────────────────────────────────
