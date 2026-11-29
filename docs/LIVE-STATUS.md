@@ -3,9 +3,15 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-11-28, for the CV export merge from `dev` to `main`. The production deployment is triggered by the push; completion has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-29, for the CV card visibility fix on `dev` and `main`. The production deployment is triggered by the push; completion has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
 
-## Latest release: CV export
+## Latest release: CV downloads visible to published Pro accounts
+
+- "Your CV" now sits in the shared My Portfolio area below the assistant card, outside the plan-specific overview layouts. It is visible for every signed-in account with a saved portfolio, including published Pro accounts.
+- PDF remains available to every plan; Word remains Pro-only. No export, billing, migration or environment changes.
+- Validation: type-check, production build, 55 focused unit tests and 4 isolated Chromium tests passed, covering plan/publication states and phone/desktop widths. Signed-in production confirmation remains with the owner.
+
+## Previous release: CV export
 
 - Merges `375025b`: authenticated, on-demand PDF downloads for every plan and Word downloads for Pro, built from saved portfolio content without AI or stored export files.
 - Dashboard downloads include a contact-details toggle and an omissions report. CV export is not advertised in the pricing feature list pending production verification.
