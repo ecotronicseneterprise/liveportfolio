@@ -64,6 +64,14 @@ npm run verify               # types, LLM boundary check, tests, production buil
 
 Preview and local both use the production Supabase project. Push to `main` deploys to production on Vercel; `dev` builds a preview.
 
+### Browser regression tests
+
+`npm run test:browser` builds the app into `.next-template-review`, starts a production server on port 3101, and runs Chromium, Firefox and WebKit. Keep port 3101 free; the runner will not reuse a dev server. Playwright stops its server when the run ends. The tests use invented data or intercepted component fixtures, block external/API requests, and do not edit real portfolios.
+
+To use an already-built local **production** server, set `TEMPLATE_REVIEW_URL` to its origin. Do not use `next dev` for this suite: HMR chunk failures during WebKit navigation can produce false failures. Next may regenerate `next-env.d.ts` to point at the selected build directory; that generated path change is not an application change to commit.
+
+The separate offline import/evaluation suite runs with `npm test --prefix bench`; see [bench/README.md](bench/README.md). Live model benchmarks are separate, paid commands and are not part of these tests.
+
 ## Where things are
 
 | Area | Where |

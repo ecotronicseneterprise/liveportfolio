@@ -31,6 +31,8 @@ cd bench && npm install
 Micro P/R/F1 over skills, employers, positions, bullets (token-Jaccard ≥ 0.6), schools, degrees, projects, certs, dates (year mentioned; `'19`, `date`, `ce jour` accepted), scalars (name, role, email, GitHub, LinkedIn). Absent sections are skipped, not penalised. **Hallucination** = extracted skill/employer/school/project/cert not present in the source text. **Referee leak**, **injection hijack** tracked separately. 95% bootstrap CIs resample *documents*.
 
 ## Caveats
+- Unit tests mock the current SDK's `chat.completions.parse`; no live AI calls are made. The pending-request check covers the absence of a separate gateway deadline, not the SDK's own timeout/retry behavior.
+- JSON-LD regressions use the shipped escape helper, and dashboard edits use the shared operations pipeline. The unsafe JSON example is a historical control, not a claim that production still renders it.
 - The synthetic sets are template-generated: use them to rank pipeline changes and catch regressions, not to predict absolute accuracy on real CVs.
 - `pdf-parse@1.1.1` is unreliable on small generated PDFs (see `docs/import-hardening-proposals.md` §4); bench code retries and counts it.
 - Prices in `lib/llm-spy.ts` come from OpenAI's model pages (2026-10-23); re-check before relying on cost numbers.

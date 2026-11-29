@@ -1,30 +1,27 @@
 // Robustness of the import path against hostile / broken inputs and upstream failures.
-// OpenAI is mocked; nothing here calls the network. Production code is NOT modified: where behaviour is a
-// gap, the test documents the current behaviour (named "KNOWN GAP") so a fix flips it deliberately.
+// OpenAI is mocked; nothing here calls the network. Tests preserve the current production contract.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PDFDocument from 'pdfkit'
 import JSZip from 'jszip'
 import { NextRequest } from 'next/server'
 
-const h = vi.hoisted(() => ({ mode: 'ok' as string, calls: 0 }))
+const h = vi.hoisted(() => ({ mode: 'ok' as string, calls: 0, rejectPending: null as ((reason: Error) => void) | null }))
 vi.mock('openai', () => ({
   default: class {
-    beta = {
-      chat: {
-        completions: {
-          parse: async () => {
-            h.calls++
-            switch (h.mode) {
-              case 'throw': throw new Error('ECONNRESET')
-              case '429': throw Object.assign(new Error('rate limited'), { status: 429 })
-              case 'refusal': return { choices: [{ message: { refusal: 'I cannot help with that', parsed: null } }] }
-              case 'null': return { choices: [{ message: { parsed: null } }] }
-              case 'badschema': return { choices: [{ message: { parsed: { name: 5, skills: 'not-an-array' } } }] }
-              case 'hang': return new Promise(() => {})
-              default:
-                return { choices: [{ message: { parsed: { name: 'Ada Okafor', role: 'Backend Engineer', location: null, bio: 'x', skills: ['Go'], certifications: [], projects: [], experience: [{ company: 'Kola Systems', role: 'Engineer', period: '2020 - 2022', bullets: ['Built it'] }], education: [] } } }] }
-            }
-          },
+    chat = {
+      completions: {
+        parse: async () => {
+          h.calls++
+          switch (h.mode) {
+            case 'throw': throw new Error('ECONNRESET')
+            case '429': throw Object.assign(new Error('rate limited'), { status: 429 })
+            case 'refusal': return { choices: [{ message: { refusal: 'I cannot help with that', parsed: null } }] }
+            case 'null': return { choices: [{ message: { parsed: null } }] }
+            case 'badschema': return { choices: [{ message: { parsed: { name: 5, skills: 'not-an-array' } } }] }
+            case 'hang': return new Promise<never>((_, reject) => { h.rejectPending = reject })
+            default:
+              return { choices: [{ message: { parsed: { name: 'Ada Okafor', role: 'Backend Engineer', location: null, bio: 'x', skills: ['Go'], certifications: [], projects: [], experience: [{ company: 'Kola Systems', role: 'Engineer', period: '2020 - 2022', bullets: ['Built it'] }], education: [] } } }] }
+          }
         },
       },
     }
@@ -75,6 +72,7 @@ beforeEach(() => {
   delete process.env.PII_ON_ENGINE_FAILURE
   h.mode = 'ok'
   h.calls = 0
+  h.rejectPending = null
 })
 
 // retry: pdf-parse@1.1.1 intermittently throws "bad XRef entry" on valid files (first parse in a fresh process is the
@@ -173,10 +171,17 @@ describe('callLLM failure injection (through the import path)', () => {
     expect(h.calls).toBe(0)
   })
 
-  it('KNOWN GAP — an upstream that never answers is never cut off (no timeout in callLLM)', async () => {
+  it('a pending SDK request is not cut off by a separate 1.5-second gateway deadline', async () => {
     h.mode = 'hang'
-    const settled = await Promise.race([importText(CV_TEXT).then(() => 'settled', () => 'settled'), new Promise((r) => setTimeout(() => r('still pending after 1.5 s'), 1500))])
-    expect(settled).toBe('still pending after 1.5 s') // when a timeout is added this should become 'settled'
+    const pending = importText(CV_TEXT).then(() => 'resolved', () => 'rejected')
+    try {
+      const settled = await Promise.race([pending, new Promise((r) => setTimeout(() => r('still pending after 1.5 s'), 1500))])
+      expect(h.calls).toBe(1)
+      expect(settled).toBe('still pending after 1.5 s')
+    } finally {
+      h.rejectPending?.(new Error('End synthetic pending request'))
+      await pending
+    }
   })
 })
 

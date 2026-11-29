@@ -1,26 +1,17 @@
-// Stored-XSS audit of user-controlled portfolio content. Production code is NOT changed.
-// Tests named "VULNERABLE" assert the CURRENT (unsafe) behaviour so the finding is reproducible; when the fix
-// ships they should be flipped (the "proposed fix" tests show what the fix must satisfy).
-//
-// Audit summary (grep of app/, components/, lib/, hooks/):
-//   dangerouslySetInnerHTML     : 8 pages for static JSON-LD (blog, home, what-is-a-portfolio) — constants, safe;
-//                                 app/portfolio/[slug]/page.tsx:228 — JSON-LD built from USER content — see below.
-//   innerHTML / eval / document.write / new Function : none.
-//   href={content.github_url|linkedin_url|project.url} in 9 templates : unvalidated scheme.
+// Regression checks for the shipped JSON-LD escape and edit pipeline, plus an unsafe historical control.
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { safeJsonLd } from '../../lib/json-ld'
+import { applyOps } from '../../lib/portfolio/ops'
 
 const personSchema = (c: Record<string, string>) => ({
   '@context': 'https://schema.org', '@type': 'Person', name: c.name, jobTitle: c.role, description: c.headline,
   email: c.email, address: { '@type': 'PostalAddress', addressLocality: c.location },
 })
-// exactly what app/portfolio/[slug]/page.tsx does today
-const renderCurrent = (c: Record<string, string>) =>
+const renderUnsafe = (c: Record<string, string>) =>
   renderToString(React.createElement('script', { type: 'application/ld+json', dangerouslySetInnerHTML: { __html: JSON.stringify(personSchema(c)) } }))
 
-// proposed: escape characters that can terminate or open tags/comments inside a <script> element
-const safeJsonLd = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
 const renderFixed = (c: Record<string, string>) =>
   renderToString(React.createElement('script', { type: 'application/ld+json', dangerouslySetInnerHTML: { __html: safeJsonLd(personSchema(c)) } }))
 
@@ -28,21 +19,22 @@ const PAYLOAD = '</script><script>alert(document.domain)</script>'
 const hostile = { name: PAYLOAD, role: 'x', headline: 'x', email: 'a@b.co', location: 'x' }
 
 describe('JSON-LD in app/portfolio/[slug]/page.tsx', () => {
-  it('VULNERABLE: a name/role/headline/location containing </script> breaks out of the JSON-LD block', () => {
-    const html = renderCurrent(hostile)
+  it('historical control: unescaped JSON can break out of a script element', () => {
+    const html = renderUnsafe(hostile)
     const scripts = html.match(/<script/g)?.length ?? 0
     expect(scripts).toBe(2) // an attacker-controlled second <script> element exists
     expect(html).toContain('<script>alert(document.domain)</script>')
   })
 
-  it('every user-controlled field is a vector (name, role, headline, location, email)', () => {
+  it('the shipped escape protects every user-controlled field', () => {
     for (const k of ['name', 'role', 'headline', 'location', 'email']) {
-      const html = renderCurrent({ ...hostile, name: 'ok', role: 'ok', headline: 'ok', email: 'a@b.co', location: 'ok', [k]: PAYLOAD })
-      expect((html.match(/<script/g) ?? []).length, k).toBe(2)
+      const html = renderFixed({ ...hostile, name: 'ok', role: 'ok', headline: 'ok', email: 'a@b.co', location: 'ok', [k]: PAYLOAD })
+      expect((html.match(/<script/g) ?? []).length, k).toBe(1)
+      expect(html).not.toContain(PAYLOAD)
     }
   })
 
-  it('proposed fix: escaping < > & as \\uXXXX keeps a single script element and round-trips the data', () => {
+  it('the shipped escape keeps a single script element and round-trips the data', () => {
     const html = renderFixed(hostile)
     expect((html.match(/<script/g) ?? []).length).toBe(1)
     expect(html).not.toContain('</script><script>')
@@ -52,11 +44,14 @@ describe('JSON-LD in app/portfolio/[slug]/page.tsx', () => {
 })
 
 describe('where hostile content can come from', () => {
-  it('/api/update stores any string for name/role/about/headline/location/email/urls (no sanitisation of values) — by design of the allow-list only', async () => {
-    const fs = await import('node:fs')
-    const src = fs.readFileSync(new URL('../../app/api/update/route.ts', import.meta.url), 'utf8')
-    expect(src).toContain('ALLOWED_CONTENT_KEYS') // key allow-list exists
-    expect(/stripHtml|escapeHtml|DOMPurify|sanitizeHtml/.test(src)).toBe(false) // …but no value sanitiser
+  it('dashboard content edits preserve text and drop unknown keys; JSON-LD escapes on output', () => {
+    const { state } = applyOps({ content: {}, template: 'minimal' }, [
+      { op: 'replace_content', content: { ...hostile, plan: 'pro', published_at: '2026-01-01' } },
+    ])
+    expect(state.content).toEqual(hostile)
+    const html = renderFixed(hostile)
+    expect(html).not.toContain(PAYLOAD)
+    expect((html.match(/<script/g) ?? []).length).toBe(1)
   })
 
   it('/api/generate strips tags from INPUT but AI output (headline, about, seo_*) is stored as returned', async () => {
@@ -66,7 +61,7 @@ describe('where hostile content can come from', () => {
   })
 })
 
-describe('javascript: / data: URLs in href (templates render content.github_url, linkedin_url, project.url unchecked)', () => {
+describe('raw React href behavior (not the app URL validation policy)', () => {
   it('React 19 neutralises javascript: hrefs at render time (defence in depth, not validation)', () => {
     const html = renderToString(React.createElement('a', { href: 'javascript:alert(document.domain)' }, 'x'))
     expect(html).not.toContain('href="javascript:alert')
