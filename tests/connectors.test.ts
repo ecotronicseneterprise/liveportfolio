@@ -8,6 +8,7 @@ import { structure } from '../lib/connectors/structure'
 import { Document, ExternalHyperlink, Packer, Paragraph, TextRun } from 'docx'
 import PDFDocument from 'pdfkit'
 import JSZip from 'jszip'
+import { draftFromImport, sanitizeDraft } from '../lib/onboarding/draft'
 
 vi.mock('../lib/connectors/structure', () => ({
   structure: vi.fn(async () => ({ profile: {}, warnings: [] })),
@@ -137,7 +138,7 @@ describe('document guards (no AI call reached)', () => {
 
     it('does not let a nearby referee contaminate the candidate phone, email or links', async () => {
       const out = await importText(`${header}Phone: 0803 555 0142\nWhatsApp: +234 803 555 0142\nReferee: Jane Doe, phone +234 901 111 2222\nada@example.com\ngithub.com/ada-okafor\nwww.linkedin.com/in/ada-okafor`)
-      expect(out.profile).toMatchObject({ phone: '+2348035550142', email: 'ada@example.com', github_url: 'github.com/ada-okafor', linkedin_url: 'www.linkedin.com/in/ada-okafor' })
+      expect(out.profile).toMatchObject({ phone: '+2348035550142', email: 'ada@example.com', github_url: 'https://github.com/ada-okafor', linkedin_url: 'https://www.linkedin.com/in/ada-okafor' })
     })
 
     it('prefers an explicitly primary number rather than the first valid number', async () => {
@@ -226,7 +227,7 @@ describe('document profile links (AI mocked; no external calls)', () => {
       })) }] }))
       out = await importDocument({ buffer })
     }
-    expect(out.profile.linkedin_url).toBe('www.linkedin.com/in/ada-okafor-synth-1')
+    expect(out.profile.linkedin_url).toBe('https://www.linkedin.com/in/ada-okafor-synth-1')
     expect(out.profile.github_url).toBe('https://github.com/ada-okafor-synth-1')
     expect(structure).toHaveBeenLastCalledWith(expect.stringContaining('www.linkedin.com/in/ada-okafor-synth-1'), { names: undefined })
   })
@@ -247,7 +248,7 @@ describe('document profile links (AI mocked; no external calls)', () => {
 
   it('preserves plain, trailing-slash and query links without capturing surrounding punctuation', async () => {
     const out = await importText('Ada Okafor builds APIs. GitHub: (github.com/ada-okafor/). LinkedIn: https://ng.linkedin.com/in/ada-okafor/?trk=cv;')
-    expect(out.profile.github_url).toBe('github.com/ada-okafor/')
+    expect(out.profile.github_url).toBe('https://github.com/ada-okafor/')
     expect(out.profile.linkedin_url).toBe('https://ng.linkedin.com/in/ada-okafor/?trk=cv')
   })
 
@@ -261,7 +262,7 @@ describe('document profile links (AI mocked; no external calls)', () => {
     ].join('\n')
     const out = await importText(text)
     expect(out.profile.github_url).toBe('https://github.com/ada-okafor')
-    expect(out.profile.linkedin_url).toBe('www.linkedin.com/in/ada-okafor')
+    expect(out.profile.linkedin_url).toBe('https://www.linkedin.com/in/ada-okafor')
   })
 })
 
@@ -275,6 +276,24 @@ describe('embedded links and PDF reader regression', () => {
     ['Unsupported action', 'javascript:alert(1)'],
     ['Local file', 'file:///private/cv.txt'],
   ]
+
+  it('retains Word links displayed without schemes through the onboarding review draft', async () => {
+    const targets = ['https://linkedin.com/in/ada-okafor', 'https://github.com/ada-okafor', 'https://example.com/portfolio']
+    const buffer = await Packer.toBuffer(new Document({ sections: [{ children: [
+      new Paragraph(summary),
+      new Paragraph({ children: targets.flatMap((link) => [
+        new ExternalHyperlink({ link, children: [new TextRun(link.replace('https://', ''))] }),
+        new TextRun(' | '),
+      ]) }),
+    ] }] }))
+    const imported = await importDocument({ buffer })
+    expect(imported.profile.linkedin_url).toBe(targets[0])
+    expect(imported.profile.github_url).toBe(targets[1])
+    const reviewed = sanitizeDraft(draftFromImport(imported.profile))!
+    expect(reviewed.linkedin_url).toBe(targets[0])
+    expect(reviewed.github_url).toBe(targets[1])
+    expect(structure).toHaveBeenLastCalledWith(expect.stringContaining(targets[2]), { names: undefined })
+  })
 
   it.each(['pdf', 'docx'] as const)('recovers labelled %s hyperlinks and email without fetching targets', async (kind) => {
     const buffer = kind === 'pdf'
@@ -336,6 +355,6 @@ describe('embedded links and PDF reader regression', () => {
       'Referee: Jane Doe, phone +234 901 111 2222',
       'LinkedIn: www.linkedin.com/in/ada-okafor',
     ].join('\n'))
-    expect(out.profile.linkedin_url).toBe('www.linkedin.com/in/ada-okafor')
+    expect(out.profile.linkedin_url).toBe('https://www.linkedin.com/in/ada-okafor')
   })
 })

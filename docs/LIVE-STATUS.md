@@ -3,9 +3,16 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-11-29, for native importer hardening. The production deployment is triggered by the push; completion of this release must be verified against `/api/flags`'s `commit` and Vercel Ready status. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-29, for the Word profile-link normalization fix. The production deployment is triggered by the push; completion of this release must be verified against `/api/flags`'s `commit` and Vercel Ready status. The older inventory below has not been fully re-audited.
 
-## Latest release: native importer hardening
+## Latest release: Word profile links survive review
+
+- A local check of the owner's Word CV showed that hyperlink extraction succeeded, but GitHub/LinkedIn display text without `https://` was returned first. The strict onboarding URL validator then dropped those values.
+- The deterministic selector now returns the already-validated absolute URL. No change to document reading, contact selection priority, PII handling or review validation. Non-profile links remain available to structuring; no new website field is introduced.
+- Synthetic regression coverage uses bare-URL Word hyperlink labels and follows the output into the actual onboarding draft sanitizer. The compiled PDF/DOCX tests use bare-URL labels too. The private CV is never committed or sent to AI during local checks.
+- Validation: all 1,981 tests, type-check, LLM boundary, production build and traced import checks passed. The original Word file also passed the compiled route locally with mocked AI: exact GitHub/LinkedIn destinations and all three web hyperlink targets were retained.
+
+## Previous release: native importer hardening
 
 - Native PDF.js/Mammoth extraction is the only supported path. The unused Python extraction experiment, service configuration and adapter are removed. No OCR is claimed: image-only files receive an actionable `no_text` error.
 - A killable native worker enforces the existing file/page/text limits plus decompression, concurrency and execution limits. The PII/LLM gateway aborts at 20 seconds without automatic retries. Request/stage telemetry contains no CV contents or filenames.

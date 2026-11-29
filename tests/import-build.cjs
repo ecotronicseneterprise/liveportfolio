@@ -50,7 +50,7 @@ if (process.argv.includes('--traced')) {
   } finally { fs.rmSync(sandbox, { recursive: true, force: true }) }
 } else {
 const lines = ['Ada Okafor builds payment APIs with Go and PostgreSQL.', 'Mobile: 08012345678', 'ada@example.com']
-const links = [['GitHub', 'https://github.com/ada-okafor'], ['LinkedIn', 'https://www.linkedin.com/in/ada-okafor']]
+const links = [['github.com/ada-okafor', 'https://github.com/ada-okafor'], ['www.linkedin.com/in/ada-okafor', 'https://www.linkedin.com/in/ada-okafor']]
 
 function pdf(pages, scanned = false) {
   return new Promise((resolve, reject) => {

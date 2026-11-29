@@ -163,10 +163,10 @@ function deterministic(text: string) {
     if (url.username || url.password || url.port) continue
     const githubPath = /^\/([^/]+)\/?$/.exec(url.pathname)
     if (!github_url && (url.hostname === 'github.com' || url.hostname === 'www.github.com') && githubPath && isGithubLogin(githubPath[1])) {
-      github_url = raw
+      github_url = url.href
     }
     if (!linkedin_url && isLinkedinProfileUrl(url.href) && /^\/in\/[^/]+\/?$/i.test(url.pathname)) {
-      linkedin_url = raw
+      linkedin_url = url.href
     }
   }
   return {

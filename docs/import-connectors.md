@@ -106,6 +106,8 @@ PDF, DOCX and pasted text share a conservative URL repair step before local cont
 
 Arbitrary breaks inside words are not guessed. No links are fetched and no extra AI calls are added.
 
+Detected GitHub/LinkedIn profile links are returned as absolute HTTP(S) URLs, including when Word displays only `github.com/name` or `linkedin.com/in/name`. This prevents the strict onboarding URL validator from dropping otherwise valid extracted links. Other embedded URLs remain in the text sent through the existing structuring/normalization path; a general personal website is not a dedicated onboarding field.
+
 ### Embedded links and file readers
 
 - PDF imports use `pdfjs-dist` (Node 22.13+ or 24+), replacing the old `pdf-parse` reader that intermittently failed with `bad XRef entry` on valid generated files. Each document has its own loading task, destroyed even on errors. The six-page limit is checked before extracting pages.
