@@ -21,6 +21,15 @@ function supabasePattern() {
   }
 }
 
+// Imports inside the standalone worker are outside Next's module graph. Include the
+// readers' runtime dependency closure; the traced PDF/DOCX test checks this on upgrades.
+const nativeReaderFiles = [
+  './lib/connectors/native-worker.mjs',
+  './node_modules/pdfjs-dist/**',
+  './node_modules/{mammoth,jszip,underscore,readable-stream,lop,lie,setimmediate,base64-js,dingbat-to-unicode,immediate,pako,string_decoder,xmlbuilder,option,util-deprecate,process-nextick-args,inherits,safe-buffer,core-util-is}/**',
+  './node_modules/@xmldom/xmldom/**',
+]
+
 const nextConfig: NextConfig = {
   // Optional local validation output: do not race an existing dev server in .next.
   distDir: process.env.NEXT_BUILD_DIR || '.next',
@@ -29,8 +38,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['pdfkit', 'pdfjs-dist'],
   outputFileTracingIncludes: {
     '/api/cv': ['./lib/cv/fonts/**'],
-    '/api/parse-cv': ['./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs', './node_modules/pdfjs-dist/standard_fonts/**', './node_modules/pdfjs-dist/cmaps/**'],
-    '/api/import': ['./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs', './node_modules/pdfjs-dist/standard_fonts/**', './node_modules/pdfjs-dist/cmaps/**'],
+    '/api/parse-cv': nativeReaderFiles,
+    '/api/import': nativeReaderFiles,
   },
   images: {
     remotePatterns: [

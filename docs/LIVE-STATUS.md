@@ -3,9 +3,18 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-11-29, for the compiled CV parser path hotfix. The production deployment is triggered by the push; completion of this release has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-29, for native importer hardening. The production deployment is triggered by the push; completion of this release must be verified against `/api/flags`'s `commit` and Vercel Ready status. The older inventory below has not been fully re-audited.
 
-## Latest release: compiled CV parser path hotfix
+## Latest release: native importer hardening
+
+- Native PDF.js/Mammoth extraction is the only supported path. The unused Python extraction experiment, service configuration and adapter are removed. No OCR is claimed: image-only files receive an actionable `no_text` error.
+- A killable native worker enforces the existing file/page/text limits plus decompression, concurrency and execution limits. The PII/LLM gateway aborts at 20 seconds without automatic retries. Request/stage telemetry contains no CV contents or filenames.
+- Phone selection uses `libphonenumber-js` with full validation metadata, Nigerian local/default handling and international calling codes. Line/section context excludes labelled third-party contacts and IDs; tied candidates produce a warning rather than a guessed value. E.164 numbers and original spelling/provenance reach both import APIs. Existing onboarding contact-storage/review behaviour is unchanged; phone is not automatically published.
+- The traced-build test now exercises PDF, DOCX and pasted text, contacts, normalization, provenance and no-text/page limits with mocked AI. This caught and fixed missing transitive Word-reader dependencies in the production bundle.
+- Validation: 1,980 tests across 85 files, type-check, LLM boundary, production build and expanded traced import checks passed. Signed-in production CV uploads and live AI quality remain for owner verification.
+- Production environment names were rechecked with Vercel: no extraction-service configuration is present. `CV_EXTRACTION_ENGINE` may be omitted (defaults to `native`) or explicitly set to `native`; no new credential, service or database migration is required. Other engine values fail explicitly.
+
+## Previous release: compiled CV parser path hotfix
 
 - Fixes a regression in `9a6e172`: Webpack turned the PDF resource `require.resolve()` lookup into a numeric module ID, causing valid PDFs to receive the misleading corrupted/password-protected error. The reader now uses the traced `node_modules/pdfjs-dist` directory directly.
 - Reproduced the failure in the compiled API route before the fix. After the fix, both compiled import routes successfully recover embedded profile links from a synthetic PDF; the seven-page guard still rejects before AI. All external requests are mocked in this check.

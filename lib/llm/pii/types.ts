@@ -17,7 +17,7 @@ export interface PiiEngine {
 
 export class LlmError extends Error {
   constructor(
-    public code: 'pii_engine_unavailable' | 'pii_blocked' | 'not_configured' | 'upstream_failed' | 'bad_response',
+    public code: 'pii_engine_unavailable' | 'pii_blocked' | 'not_configured' | 'upstream_failed' | 'bad_response' | 'timeout',
     message: string
   ) {
     super(message)
@@ -29,6 +29,7 @@ export class LlmError extends Error {
       case 'pii_engine_unavailable': return 503
       case 'pii_blocked': return 422
       case 'not_configured': return 500
+      case 'timeout': return 504
       default: return 502
     }
   }

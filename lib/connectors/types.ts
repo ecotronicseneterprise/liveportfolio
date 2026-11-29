@@ -44,6 +44,7 @@ export interface ImportDraft {
   name: string | null
   role: string | null
   email: string | null
+  phone: string | null
   location: string | null
   bio: string | null
   github_url: string | null
@@ -64,6 +65,7 @@ export type SourceName = 'document' | 'text' | 'github'
 export interface Provenance {
   field: keyof ImportDraft
   source: SourceName
+  original?: string
 }
 
 export interface ConnectorResult {
@@ -71,6 +73,20 @@ export interface ConnectorResult {
   profile: Partial<ImportDraft>
   provenance: Provenance[]
   warnings: string[]
+  extraction?: ExtractionMetadata
+}
+
+export interface ExtractionBlock {
+  text: string
+  page?: number
+  label?: string
+  links?: { label: string; url: string }[]
+}
+
+export interface ExtractionMetadata {
+  engine: 'native'
+  pages?: number
+  blocks: ExtractionBlock[]
 }
 
 export type ImportErrorCode =
@@ -88,6 +104,12 @@ export type ImportErrorCode =
   | 'upstream_unavailable'
   | 'pii_unavailable'
   | 'disabled'
+  | 'encrypted_document'
+  | 'resource_limit'
+  | 'extraction_timeout'
+  | 'parser_unavailable'
+  | 'ai_timeout'
+  | 'internal_error'
 
 export class ImportError extends Error {
   constructor(public code: ImportErrorCode, message: string) {
@@ -104,6 +126,11 @@ export class ImportError extends Error {
       case 'upstream_unavailable': return 502
       case 'pii_unavailable': return 503
       case 'disabled': return 404
+      case 'resource_limit': return 413
+      case 'extraction_timeout':
+      case 'ai_timeout': return 504
+      case 'parser_unavailable': return 503
+      case 'internal_error': return 500
       default: return 422
     }
   }
@@ -123,4 +150,15 @@ export const LIMITS = {
   experience: 10,
   education: 3, // = /api/generate's cap (tests/import-limits.test.ts keeps them in sync)
   certifications: 20,
+} as const
+
+export const EXTRACTION_LIMITS = {
+  nativeDeadlineMs: 15_000,
+  concurrency: 2,
+  zipEntries: 200,
+  zipBytes: 20 * 1024 * 1024,
+  xmlBytes: 5 * 1024 * 1024,
+  textItems: 30_000,
+  annotations: 1_000,
+  responseBytes: 256 * 1024,
 } as const

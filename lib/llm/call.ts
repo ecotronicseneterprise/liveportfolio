@@ -58,7 +58,7 @@ export function setUsageObserver(fn: UsageObserver | null) {
 let client: OpenAI | null = null
 function openai(): OpenAI {
   // Native fetch: openai@4 defaults to node-fetch, which fails with "Premature close" on newer Node (seen on Node 24).
-  if (!client) client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, fetch: globalThis.fetch as never })
+  if (!client) client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, fetch: globalThis.fetch as never, timeout: 20_000, maxRetries: 0 })
   return client
 }
 
@@ -98,12 +98,14 @@ export async function callLLM<T = unknown>(opts: CallLLMOptions<T>): Promise<Cal
   let usage: { prompt_tokens?: number; completion_tokens?: number } | undefined
 
   let raw: unknown
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 20_000)
   try {
     if (opts.schema) {
       const completion = await openai().chat.completions.parse({
         ...base,
         response_format: zodResponseFormat(opts.schema, opts.schemaName ?? 'result'),
-      })
+      }, { signal: controller.signal, timeout: 20_000, maxRetries: 0 })
       usage = completion.usage
       const msg = completion.choices[0]?.message
       if (msg?.refusal) throw new LlmError('upstream_failed', 'The AI declined to process this content.')
@@ -112,16 +114,19 @@ export async function callLLM<T = unknown>(opts: CallLLMOptions<T>): Promise<Cal
       const completion = await openai().chat.completions.create({
         ...base,
         response_format: { type: 'json_object' },
-      })
+      }, { signal: controller.signal, timeout: 20_000, maxRetries: 0 })
       usage = completion.usage
       const content = completion.choices[0]?.message?.content
       if (!content) throw new LlmError('bad_response', 'The AI returned an empty response.')
       raw = JSON.parse(content)
     }
   } catch (err) {
+    if (controller.signal.aborted || (err instanceof Error && ['APIConnectionTimeoutError', 'APIUserAbortError', 'AbortError'].includes(err.name))) {
+      throw new LlmError('timeout', 'AI structuring took too long. Please try again later.')
+    }
     if (err instanceof LlmError) throw err
     throw new LlmError('upstream_failed', 'The AI service is unavailable.')
-  }
+  } finally { clearTimeout(timer) }
 
   const tokenUsage = { promptTokens: usage?.prompt_tokens ?? 0, completionTokens: usage?.completion_tokens ?? 0 }
   usageObserver?.({

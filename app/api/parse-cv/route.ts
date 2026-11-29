@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { importDocument } from '@/lib/connectors/document'
 import { ImportError, LIMITS } from '@/lib/connectors/types'
 import { guardLlmRoute } from '@/lib/onboarding/llm-guard'
+import { importRequest } from '@/lib/connectors/telemetry'
+
+export const maxDuration = 150
 
 // Backward-compatible alias: same endpoint, same success shape (new keys are additive:
 // education, certifications, project url). Logic lives in lib/connectors/document.ts.
@@ -28,6 +31,7 @@ function fail(e: ImportError) {
 }
 
 export async function POST(req: NextRequest) {
+  return importRequest(async (requestId) => {
   // New onboarding flow: Bearer token + per-user limit (5/day). The old wizard sends no token and keeps the IP limit below.
   const guard = await guardLlmRoute(req, { kind: 'parse_cv', limit: 5, windowMs: 24 * 60 * 60 * 1000 })
   if (!guard.ok) return guard.response
@@ -53,12 +57,13 @@ export async function POST(req: NextRequest) {
 
     const nameField = formData.get('name')
     const names = typeof nameField === 'string' && nameField.trim() ? [nameField.trim().slice(0, 80)] : undefined
-    const { profile } = await importDocument({ buffer: Buffer.from(await file.arrayBuffer()) }, { names })
+    const { profile, warnings, provenance, extraction } = await importDocument({ buffer: Buffer.from(await file.arrayBuffer()) }, { names, requestId })
 
     return NextResponse.json({
       name: profile.name ?? null,
       role: profile.role ?? null,
       email: profile.email ?? null,
+      phone: profile.phone ?? null,
       location: profile.location ?? null,
       bio: profile.bio ?? null,
       github_url: profile.github_url ?? null,
@@ -68,9 +73,11 @@ export async function POST(req: NextRequest) {
       experience: profile.experience ?? [],
       education: profile.education ?? [],
       certifications: profile.certifications ?? [],
+      warnings, provenance, extraction,
     })
   } catch (err) {
     if (err instanceof ImportError) return fail(err)
-    return fail(new ImportError('parse_failed', "We couldn't read your CV automatically."))
+    throw err
   }
+  })
 }

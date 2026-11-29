@@ -6,8 +6,10 @@ import { allow, clientIp, DAY_MS, IMPORT_PER_IP_PER_DAY, withinDailyCap } from '
 import { ConnectorResult, ImportError, LIMITS } from '@/lib/connectors/types'
 import { parseExcludeList } from '@/lib/connectors/safe-url'
 import { guardLlmRoute } from '@/lib/onboarding/llm-guard'
+import { importRequest } from '@/lib/connectors/telemetry'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 150
 
 const MAX_BODY_BYTES = LIMITS.maxFileBytes + 256 * 1024
 const MAX_RAW_TEXT = 50_000
@@ -20,6 +22,7 @@ function fail(e: ImportError) {
 // Feature-flagged (IMPORT_ENABLED=true). The old wizard imports anonymously (per-IP limit); the new onboarding flow
 // sends a Bearer token and is limited per user (10/day). REQUIRE_AUTH_FOR_LLM=true makes the token mandatory.
 export async function POST(req: NextRequest) {
+  return importRequest(async (requestId) => {
   if (process.env.IMPORT_ENABLED !== 'true') {
     return NextResponse.json({ error: 'disabled' }, { status: 404 })
   }
@@ -61,13 +64,13 @@ export async function POST(req: NextRequest) {
     if (file.size > LIMITS.maxFileBytes) {
       return fail(new ImportError('file_too_large', 'That file is larger than 5MB.'))
     }
-    jobs.push(file.arrayBuffer().then((ab) => importDocument({ buffer: Buffer.from(ab) }, { names })))
+    jobs.push(file.arrayBuffer().then((ab) => importDocument({ buffer: Buffer.from(ab) }, { names, requestId })))
   }
   if (typeof text === 'string' && text.trim()) {
     if (text.length > MAX_RAW_TEXT) {
       return fail(new ImportError('too_long', 'That text is too long.'))
     }
-    jobs.push(importText(text, { names }))
+    jobs.push(importText(text, { names, requestId }))
   }
   if (typeof github === 'string' && github.trim()) {
     // repos the user already unticked/ruled out: comma- or newline-separated repo names (validated, max 50)
@@ -86,7 +89,7 @@ export async function POST(req: NextRequest) {
   for (const s of settled) {
     if (s.status === 'fulfilled') results.push(s.value)
     else if (s.reason instanceof ImportError) errors.push({ error: s.reason.code, message: s.reason.message })
-    else errors.push({ error: 'parse_failed', message: 'Something went wrong importing one of your sources.' })
+    else errors.push({ error: 'internal_error', message: 'Something went wrong importing one of your sources.' })
   }
 
   // Everything failed → surface the first reason with its proper status.
@@ -94,9 +97,11 @@ export async function POST(req: NextRequest) {
     const first = settled.find((s) => s.status === 'rejected') as PromiseRejectedResult
     return first.reason instanceof ImportError
       ? fail(first.reason)
-      : NextResponse.json(errors[0], { status: 422 })
+      : NextResponse.json(errors[0], { status: 500 })
   }
 
   const { draft, provenance, warnings } = mergeResults(results)
-  return NextResponse.json({ draft, provenance, warnings, errors })
+  const extraction = results.find((result) => result.extraction)?.extraction
+  return NextResponse.json({ draft, provenance, warnings, errors, extraction })
+  })
 }

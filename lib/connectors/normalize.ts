@@ -118,6 +118,7 @@ export function normalizeProfile(raw: Partial<ImportDraft> | null | undefined): 
     ['name', strOrNull(r.name, 80)],
     ['role', strOrNull(r.role, 80)],
     ['email', strOrNull(r.email, 120)],
+    ['phone', strOrNull(r.phone, 32)],
     ['location', strOrNull(r.location, 80)],
   ]
   for (const [k, v] of scalars) if (v) (out as Record<string, unknown>)[k] = v
@@ -167,7 +168,7 @@ export function normalizeProfile(raw: Partial<ImportDraft> | null | undefined): 
 
 export function emptyDraft(): ImportDraft {
   return {
-    name: null, role: null, email: null, location: null, bio: null,
+    name: null, role: null, email: null, phone: null, location: null, bio: null,
     github_url: null, linkedin_url: null,
     skills: [], certifications: [], projects: [], experience: [], education: [],
     avatar_url: null, project_candidates: [],

@@ -8,7 +8,7 @@ import { dedupeStrings, emptyDraft, normalizeProfile } from './normalize'
 //    GitHub fills whatever is left up to the cap.
 const PRECEDENCE: Record<SourceName, number> = { document: 0, text: 1, github: 2 }
 
-const SCALARS = ['name', 'role', 'email', 'location', 'bio', 'github_url', 'linkedin_url', 'avatar_url'] as const
+const SCALARS = ['name', 'role', 'email', 'phone', 'location', 'bio', 'github_url', 'linkedin_url', 'avatar_url'] as const
 
 export function mergeResults(results: ConnectorResult[]): {
   draft: ImportDraft
@@ -28,7 +28,8 @@ export function mergeResults(results: ConnectorResult[]): {
       if (typeof v !== 'string' || !v) continue
       if (draft[field] === null) {
         draft[field] = v
-        provenance.push({ field, source })
+        const original = field === 'phone' ? ordered.find((r) => r.source === source)?.provenance.find((p) => p.field === field)?.original : undefined
+        provenance.push({ field, source, ...(original ? { original } : {}) })
       } else if (
         (field === 'name' || field === 'location' || field === 'role') &&
         draft[field]!.toLowerCase() !== v.toLowerCase()

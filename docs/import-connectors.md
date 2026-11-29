@@ -2,11 +2,36 @@
 
 `POST /api/import` (feature-flagged) and `POST /api/parse-cv` (alias) turn a CV, pasted text or a GitHub username into a draft for the `/create` form. Code: `lib/connectors/`.
 
+## Final architecture
+
+`PDF/DOCX extraction -> TypeScript business logic -> LLM structuring -> normalization, provenance and validation`
+
+- Native PDF/DOCX extraction is the only supported implementation.
+- Pasted text bypasses document extraction and goes straight into the TypeScript pipeline.
+- Contact fields are deterministic: email, phone, GitHub and LinkedIn are extracted locally, never invented by the model.
+- OCR is **not** supported in the current release. Scanned or image-only PDFs should be re-exported as text PDFs or uploaded as DOCX.
+- OCR and alternative-parser benchmarking remain separate future work.
+
+### Phone selection
+
+`libphonenumber-js/max` validates numbers against full numbering metadata. Local numbers use Nigeria as the default country; explicit international calling codes are honoured, including Nigerian `234` without `+`. Selected numbers are returned as E.164 in `profile.phone`/`draft.phone`; phone provenance includes the original matched spelling. No contact numbers come from the model.
+
+Selection scores contact labels and explicit primary/preferred labels within the contact section. Reference/employment sections, third-party labels and labelled IDs/accounts/dates are excluded. Repeated spellings of one number are deduplicated; tied distinct numbers produce a warning and no selection. This is conservative contextual detection, not proof of ownership: unlabelled IDs resembling valid numbers and unfamiliar section headings remain limitations.
+
+The existing onboarding review/storage allow-list is unchanged: extracted phone data is available in the import API, but is not automatically persisted or published by onboarding. Phone details can still be entered explicitly in the dashboard.
+
+### Bounded execution and errors
+
+Both file readers run in a terminable worker: 15-second deadline, 128 MB V8 heap, two active extractions per Node process (excess returns 503). Platform memory limits must also cover native allocations. Limits remain 5 MB/file, six PDF pages and 40-12,000 characters. DOCX inflation is bounded to 200 entries, 20 MB total and 5 MB per XML part; PDF text items and annotations are capped at 30,000 and 1,000 respectively. No uploaded files are written to disk.
+
+The existing LLM gateway has a 20-second abort deadline and zero automatic retries. File errors remain 422/413, missing parser infrastructure 503, extraction/AI timeout 504 and unexpected processing faults 500. Request IDs and stage durations are logged without document contents or filenames. Both endpoints preserve warnings/provenance. Pasted text does not start a parser worker.
+
 ## Env
 
 | Var | Where | Purpose |
 |---|---|---|
 | `IMPORT_ENABLED=true` | server | enables `/api/import` (otherwise 404) |
+| `CV_EXTRACTION_ENGINE=native` | server | optional; native is the default and only supported engine; other values fail explicitly |
 | `NEXT_PUBLIC_IMPORT_ENABLED=true` | build time | shows the GitHub / paste-text options on `/create` |
 | `GITHUB_TOKEN` | server only | optional; lifts GitHub API limit 60/h → 5000/h. Never sent to the client or logged |
 | `IMPORT_DAILY_CALL_CAP` | server | best-effort in-process cap on AI-backed imports/day (0 = off) |
@@ -67,14 +92,13 @@ Only worthwhile once `TRUSTED_IP_HEADER` is verified; keying on a spoofable IP j
 
 ## Privacy
 
-The CV/pasted text — including name, email and phone — is sent to OpenAI for extraction. `app/privacy/page.tsx` currently says identifying information such as email is **not** sent to OpenAI; that line does not hold for the CV path (it was already untrue for `parse-cv`). The privacy policy wording needs a decision before `IMPORT_ENABLED` goes on. The consent line on `/create` already discloses it.
+The existing `lib/llm` gateway pseudonymises detected contact details and caller-supplied names before structuring, then restores placeholders locally. Detection is best-effort; the remaining CV text still reaches OpenAI and is not anonymous. See [pii-gateway.md](pii-gateway.md). Do not log original text, contacts or provenance values.
 
 ## Known limitations
 
 - Scanned / image-only PDFs return `no_text` (no OCR yet).
-- DOCX is limited by size (5MB) only; there is no uncompressed-size guard against zip bombs.
 - Prompt injection in a CV can only influence that user's own draft (schema-enforced output, reviewed in the form), but it is not otherwise filtered.
-- Email and GitHub/LinkedIn profile URLs are detected locally, not taken from model output. Project URLs from the model are kept only if they appear in the source text.
+- Email, phone and GitHub/LinkedIn profile URLs are detected locally, not taken from model output. Project URLs from the model are kept only if they appear in the source text.
 
 ### Wrapped links
 
@@ -87,9 +111,9 @@ Arbitrary breaks inside words are not guessed. No links are fetched and no extra
 - PDF imports use `pdfjs-dist` (Node 22.13+ or 24+), replacing the old `pdf-parse` reader that intermittently failed with `bad XRef entry` on valid generated files. Each document has its own loading task, destroyed even on errors. The six-page limit is checked before extracting pages.
 - PDF link annotations are included alongside the page's text, with the overlapping visible label where available. DOCX imports use Mammoth's document tree to preserve hyperlink targets next to their labels, and preserve explicit line breaks. A label such as "LinkedIn" no longer loses its destination.
 - Only HTTP(S) targets without credentials and single-address `mailto:` links are accepted. Script/file actions and internal document jumps are ignored. Word external-file access is off; embedded images are not loaded. The extracted links go through the existing PII gateway before AI structuring; contact fields still come from local detection.
-- PDF.js is a production dependency and stays external to the Next.js bundle. Both import routes trace its worker, standard fonts and character maps into the serverless deployment. No database migration or new environment variable is required.
+- PDF.js is a production dependency and stays external to the Next.js bundle. Both import routes trace the native worker, PDF assets and the Word/ZIP readers' transitive dependencies into the serverless deployment. Re-run the traced check after dependency upgrades. No database migration or new required environment variable is needed.
 - Regression checks use synthetic PDFs and Word files, mocked AI and no target fetching: embedded profiles/project links/mailto, repeated/concurrent PDF reads, six versus seven pages, scans, encryption and corrupt files.
-- Run `npm run check:import-build` after building (or use `npm run verify`). This calls both compiled upload handlers with a synthetic PDF and mocked AI, checking embedded profile links and the page-limit response. It catches production-only bundling failures that source tests cannot: Webpack rewrites `require.resolve()` into a numeric module ID, so resource paths must use the traced `node_modules/pdfjs-dist` directory instead. `NEXT_BUILD_DIR` selects an isolated build when needed.
+- Run `npm run check:import-build` after building (or use `npm run verify`). This copies the production-traced files into a temporary directory and calls both compiled upload handlers with synthetic PDFs/DOCX and mocked AI. It checks contacts, normalization, provenance, pasted text and page/no-text errors. It catches production-only bundling failures that source tests cannot: Webpack rewrites `require.resolve()` into a numeric module ID, so resource paths must use the traced `node_modules/pdfjs-dist` directory instead. `NEXT_BUILD_DIR` selects an isolated build when needed.
 
 ## GitHub connector (rewritten)
 

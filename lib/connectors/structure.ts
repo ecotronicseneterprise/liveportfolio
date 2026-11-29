@@ -5,7 +5,7 @@ import { normalizeProfile } from './normalize'
 import { appearsIn } from './grounding'
 
 // Structured Outputs require every key present; absence is expressed as null / [].
-// Contact fields (email, github_url, linkedin_url) are deliberately NOT in this schema:
+// Contact fields (email, phone, github_url, linkedin_url) are deliberately NOT in this schema:
 // they come from local detection in document.ts, never from model output.
 export const CvSchema = z.object({
   name: z.string().nullable(),
@@ -77,9 +77,10 @@ export async function structure(text: string, opts: { names?: string[] } = {}): 
   } catch (err) {
     if (err instanceof LlmError) {
       if (err.code === 'pii_engine_unavailable') throw new ImportError('pii_unavailable', err.message)
-      if (err.code === 'not_configured') throw new ImportError('parse_failed', 'AI extraction is not configured.')
+      if (err.code === 'not_configured') throw new ImportError('internal_error', 'AI structuring is not configured. Please try again later.')
+      if (err.code === 'timeout') throw new ImportError('ai_timeout', err.message)
     }
-    throw new ImportError('parse_failed', 'We could not read that document automatically.')
+    throw new ImportError('upstream_unavailable', 'AI structuring is temporarily unavailable. Please try again later.')
   }
 
   const raw = result.data

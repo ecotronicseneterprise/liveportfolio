@@ -1,7 +1,9 @@
-import { ConnectorResult, ImportError, LIMITS, Provenance, SourceName } from './types'
+import { ConnectorResult, ImportError, LIMITS, Provenance, SourceName, type ExtractionMetadata } from './types'
 import { structure } from './structure'
 import { httpUrl, isGithubLogin, isLinkedinProfileUrl } from './safe-url'
-import { join } from 'node:path'
+import { extractDocument } from './extraction'
+import { importStage } from './telemetry'
+import { findPhoneNumbersInText } from 'libphonenumber-js/max'
 
 export type DocKind = 'pdf' | 'docx'
 
@@ -69,79 +71,22 @@ function embeddedLink(raw: unknown): string | null {
   }
 }
 
-interface WordNode {
-  type: string
-  value?: string
-  href?: string
-  children?: WordNode[]
-}
-
-function wordText(node: WordNode): string {
-  if (node.type === 'text') return node.value ?? ''
-  if (node.type === 'tab') return '\t'
-  if (node.type === 'break') return '\n'
-  const text = (node.children ?? []).map(wordText).join('')
-  const link = node.type === 'hyperlink' ? embeddedLink(node.href) : null
-  return text + (link && !text.includes(link) ? ` (${link})` : '') + (node.type === 'paragraph' ? '\n\n' : '')
+function extractionText(result: ExtractionMetadata): string {
+  return cleanText(result.blocks.map((block) => {
+    const links = new Set<string>()
+    let text = block.text
+    for (const item of block.links ?? []) {
+      const link = embeddedLink(item.url)
+      if (!link || links.has(link) || text.includes(link)) continue
+      links.add(link)
+      text += `\n${item.label ? `${item.label}: ` : ''}${link}`
+    }
+    return text
+  }).join('\n\n'))
 }
 
 export async function extractText(buf: Buffer, kind: DocKind): Promise<string> {
-  if (kind === 'pdf') {
-    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
-    // These assets are traced into the function. Webpack rewrites require.resolve to a numeric module ID.
-    const pdfRoot = join(process.cwd(), 'node_modules', 'pdfjs-dist')
-    const task = pdfjs.getDocument({
-      data: new Uint8Array(buf), useSystemFonts: false, stopAtErrors: true,
-      // PDF.js requires a trailing forward slash, including for local Windows paths.
-      standardFontDataUrl: join(pdfRoot, 'standard_fonts') + '/',
-      cMapUrl: join(pdfRoot, 'cmaps') + '/', cMapPacked: true,
-    })
-    try {
-      const doc = await task.promise
-      if (doc.numPages > LIMITS.maxPages) {
-        throw new ImportError('too_many_pages', `CVs longer than ${LIMITS.maxPages} pages aren't supported.`)
-      }
-      const pages: string[] = []
-      for (let p = 1; p <= doc.numPages; p++) {
-        const page = await doc.getPage(p)
-        const content = await page.getTextContent()
-        const items = content.items.filter((item) => 'str' in item)
-        let text = items.map((item) => item.str + (item.hasEOL ? '\n' : '')).join('')
-        const links = new Set<string>()
-        for (const annotation of await page.getAnnotations()) {
-          if (annotation.subtype !== 'Link') continue
-          const link = embeddedLink(annotation.url)
-          if (!link || links.has(link) || text.includes(link)) continue
-          links.add(link)
-          const rect: unknown = annotation.rect
-          const label = Array.isArray(rect) && rect.length === 4 && rect.every((v) => typeof v === 'number')
-            ? items.filter((item) => {
-              const x = item.transform[4], y = item.transform[5]
-              return x < rect[2] && x + item.width > rect[0] && y <= rect[3] && y + item.height >= rect[1]
-            }).map((item) => item.str).join(' ').trim()
-            : ''
-          text += `\n${label ? `${label}: ` : ''}${link}`
-        }
-        pages.push(text)
-        page.cleanup()
-      }
-      return cleanText(pages.join('\n\n'))
-    } finally {
-      await task.destroy()
-    }
-  }
-  const mammoth = await import('mammoth')
-  let text = ''
-  const result = await mammoth.convertToHtml({ buffer: buf }, {
-    externalFileAccess: false,
-    includeEmbeddedStyleMap: false,
-    convertImage: mammoth.images.imgElement(async () => ({ src: '' })),
-    transformDocument: (node: WordNode) => { text = wordText(node); return node },
-  })
-  if (result.messages.some((message) => message.type === 'error')) {
-    throw new ImportError('parse_failed', 'We could not read that Word document. Try exporting it as a PDF.')
-  }
-  return cleanText(text)
+  return extractionText(await extractDocument(buf, kind))
 }
 
 function checkText(text: string, fromFile: boolean): string {
@@ -149,7 +94,7 @@ function checkText(text: string, fromFile: boolean): string {
     throw new ImportError(
       'no_text',
       fromFile
-        ? "We couldn't find readable text in that file. Scanned or image-only CVs aren't supported yet."
+        ? "We couldn't find readable text in that file. It appears to be scanned or image-based. Upload a text-based PDF or a DOCX file instead."
         : 'That text is too short to extract anything from.'
     )
   }
@@ -164,6 +109,44 @@ function checkText(text: string, fromFile: boolean): string {
 
 const PROFILE_URL = /(?<![\w@/.:+-])(?:https?:\/\/|(?:[a-z0-9-]+\.)*(?:github\.com|linkedin\.com)\/)[^\s<>"'|]+/gi
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/
+const PHONE_LABEL = /\b(?:phone|mobile|tel(?:ephone)?|whatsapp|call|contact)\b/i
+const OTHER_CONTACT = /\b(?:referees?|references?|emergency contact|employer|hr|human resources|recruiter|supervisor|office|switchboard)\b/i
+const NUMERIC_ID = /\b(?:account|acct|bvn|nin|id|invoice|salary|employee number|date|dob)\b/i
+const CONTACT_SECTION = /^(?:(?:personal|candidate)\s+)?(?:contact(?:\s+(?:details|information))?|personal (?:details|information))\s*:?$/i
+const OTHER_SECTION = /^(?:(?:professional|work|employment)\s+)?(?:experience|history|employment|education|skills|projects|certifications|qualifications)\s*:?$/i
+
+function detectPhone(text: string) {
+  const candidates = new Map<string, { value: string; original: string; score: number }>()
+  let section: 'contact' | 'other' | 'references' = 'contact'
+  let previous = ''
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim()
+    if (CONTACT_SECTION.test(trimmed)) section = 'contact'
+    else if (/^(?:(?:professional|personal)\s+)?(?:referees?|references?)\b/i.test(trimmed)) section = 'references'
+    else if (OTHER_SECTION.test(trimmed)) section = 'other'
+
+    // Keep neighbouring referee lines from poisoning the candidate's own contact line.
+    for (const clause of line.split(/[|;]/)) {
+      if (OTHER_CONTACT.test(clause) || NUMERIC_ID.test(clause) || section !== 'contact') continue
+      const labelled = PHONE_LABEL.test(clause)
+      if (!labelled && (OTHER_CONTACT.test(previous) || NUMERIC_ID.test(previous))) continue
+      for (const match of findPhoneNumbersInText(clause, 'NG')) {
+        if (!match.number.isValid()) continue
+        const original = clause.slice(match.startsAt, match.endsAt)
+        // Reject fragments embedded in IDs, URLs, e-mails or malformed longer numbers.
+        if (/[\w@/+.\-]$/.test(clause.slice(0, match.startsAt)) || /^[\w@/+.\-]/.test(clause.slice(match.endsAt))) continue
+        const score = 2 + (labelled ? 4 : 0) + (/\b(?:primary|preferred)\b/i.test(clause) ? 3 : 0)
+        const value = match.number.number
+        const prior = candidates.get(value)
+        if (!prior || score > prior.score) candidates.set(value, { value, original, score })
+      }
+    }
+    if (trimmed) previous = trimmed
+  }
+  const ranked = [...candidates.values()].sort((a, b) => b.score - a.score)
+  const ambiguous = ranked.length > 1 && ranked[0].score === ranked[1].score
+  return { selected: ambiguous ? undefined : ranked[0], ambiguous }
+}
 
 /** Deterministic pass: fields that never need a model. */
 function deterministic(text: string) {
@@ -188,6 +171,7 @@ function deterministic(text: string) {
   }
   return {
     email: text.match(EMAIL)?.[0] ?? null,
+    phone: detectPhone(text),
     github_url,
     linkedin_url,
   }
@@ -196,17 +180,19 @@ function deterministic(text: string) {
 export interface ImportOptions {
   /** Names already known (e.g. typed into the form) — exact-match redacted before the AI call. */
   names?: string[]
+  requestId?: string
 }
 
 async function run(text: string, source: SourceName, opts: ImportOptions): Promise<ConnectorResult> {
   text = dewrapUrls(text)
   const det = deterministic(text)
-  const { profile: ai, warnings } = await structure(text, { names: opts.names })
+  const { profile: ai, warnings } = await importStage(opts.requestId, 'structure', () => structure(text, { names: opts.names }))
 
   // Contact fields come from local detection ONLY — never from model output.
   const profile = {
     ...ai,
     email: det.email ?? undefined,
+    phone: det.phone.selected?.value,
     github_url: det.github_url ?? undefined,
     linkedin_url: det.linkedin_url ?? undefined,
   }
@@ -216,9 +202,9 @@ async function run(text: string, source: SourceName, opts: ImportOptions): Promi
       const v = profile[k]
       return Array.isArray(v) ? v.length > 0 : !!v
     })
-    .map((field) => ({ field, source }))
+    .map((field) => ({ field, source, ...(field === 'phone' && det.phone.selected ? { original: det.phone.selected.original } : {}) }))
 
-  return { source, profile, provenance, warnings }
+  return { source, profile, provenance, warnings: det.phone.ambiguous ? [...warnings, 'Multiple possible contact numbers found; no phone number was selected. Please confirm your number.'] : warnings }
 }
 
 /** CV file (PDF/DOCX) → ConnectorResult. Throws ImportError with a user-safe message. */
@@ -231,14 +217,10 @@ export async function importDocument(file: { buffer: Buffer }, opts: ImportOptio
     throw new ImportError('unsupported_type', 'Please upload a PDF or Word (.docx) file.')
   }
 
-  let text: string
-  try {
-    text = await extractText(file.buffer, kind)
-  } catch (err) {
-    if (err instanceof ImportError) throw err
-    throw new ImportError('parse_failed', "We couldn't open that file. It may be corrupted or password-protected.")
-  }
-  return run(checkText(text, true), 'document', opts)
+  const extraction = await importStage(opts.requestId, 'extract', () => extractDocument(file.buffer, kind))
+  const text = extractionText(extraction)
+  const result = await run(checkText(text, true), 'document', opts)
+  return { ...result, extraction }
 }
 
 /** Pasted text (bio, LinkedIn sections, old CV) → ConnectorResult. */

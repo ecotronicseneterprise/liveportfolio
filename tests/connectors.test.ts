@@ -7,6 +7,7 @@ import { ImportError, type ConnectorResult } from '../lib/connectors/types'
 import { structure } from '../lib/connectors/structure'
 import { Document, ExternalHyperlink, Packer, Paragraph, TextRun } from 'docx'
 import PDFDocument from 'pdfkit'
+import JSZip from 'jszip'
 
 vi.mock('../lib/connectors/structure', () => ({
   structure: vi.fn(async () => ({ profile: {}, warnings: [] })),
@@ -102,6 +103,94 @@ describe('to-form adapter (preserves the original handleCvUpload contract)', () 
 })
 
 describe('document guards (no AI call reached)', () => {
+  it('rejects fake DOCX archives and bounds actual XML decompression', async () => {
+    vi.mocked(structure).mockClear()
+    await expect(importDocument({ buffer: Buffer.from('PK\u0003\u0004word/document.xml') })).rejects.toMatchObject({ code: 'parse_failed' })
+    const zip = new JSZip()
+    zip.file('[Content_Types].xml', '<Types/>'); zip.file('_rels/.rels', '<Relationships/>')
+    zip.file('word/document.xml', 'x'.repeat(5 * 1024 * 1024 + 1))
+    const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
+    expect(buffer.length).toBeLessThan(5 * 1024 * 1024)
+    await expect(importDocument({ buffer })).rejects.toMatchObject({ code: 'resource_limit' })
+    expect(structure).not.toHaveBeenCalled()
+  })
+
+  describe('candidate phone extraction (real numbering metadata; AI mocked)', () => {
+    const header = 'Ada Okafor\nSoftware engineer building payment APIs with Go.\n'
+
+    it.each([
+      ['08012345678', '+2348012345678'],
+      ['+2348012345678', '+2348012345678'],
+      ['2348012345678', '+2348012345678'],
+      ['0803 555 0142', '+2348035550142'],
+      ['+234 (0)803 555 0142', '+2348035550142'],
+      ['+1 415 555 2671', '+14155552671'],
+      ['+44 20 7946 0018', '+442079460018'],
+    ])('validates %s and preserves its source spelling', async (raw, expected) => {
+      const out = await importText(`${header}Mobile: ${raw}`)
+      expect(out.profile.phone).toBe(expected)
+      expect(out.provenance).toContainEqual({ field: 'phone', source: 'text', original: raw })
+      const merged = mergeResults([out])
+      expect(merged.draft.phone).toBe(expected)
+      expect(merged.provenance).toContainEqual({ field: 'phone', source: 'text', original: raw })
+    })
+
+    it('does not let a nearby referee contaminate the candidate phone, email or links', async () => {
+      const out = await importText(`${header}Phone: 0803 555 0142\nWhatsApp: +234 803 555 0142\nReferee: Jane Doe, phone +234 901 111 2222\nada@example.com\ngithub.com/ada-okafor\nwww.linkedin.com/in/ada-okafor`)
+      expect(out.profile).toMatchObject({ phone: '+2348035550142', email: 'ada@example.com', github_url: 'github.com/ada-okafor', linkedin_url: 'www.linkedin.com/in/ada-okafor' })
+    })
+
+    it('prefers an explicitly primary number rather than the first valid number', async () => {
+      const out = await importText(`${header}Phone: +1 415 555 2671\nPrimary mobile: 08012345678`)
+      expect(out.profile.phone).toBe('+2348012345678')
+    })
+
+    it('leaves equally plausible numbers unselected and warns instead of guessing', async () => {
+      const out = await importText(`${header}Phone: 08012345678\nMobile: +1 415 555 2671`)
+      expect(out.profile.phone).toBeUndefined()
+      expect(out.warnings).toContain('Multiple possible contact numbers found; no phone number was selected. Please confirm your number.')
+      expect(out.provenance.some((p) => p.field === 'phone')).toBe(false)
+    })
+
+    it('ignores employer and reference sections even when they precede personal contacts', async () => {
+      const out = await importText(`${header}Employment History\nNorthwind\nOffice phone: +1 415 555 2671\nReferences\nJane Doe\nMobile: +2349011112222\nPersonal contact details\nMobile: 08012345678`)
+      expect(out.profile.phone).toBe('+2348012345678')
+    })
+
+    it.each([
+      'References\nJane Doe\nMobile: +2349011112222',
+      'Experience\nNorthwind\nPhone: +14155552671',
+      'Employer phone: +14155552671',
+      'Account number: 08012345678',
+      'BVN:\n08012345678',
+      'Employee ID: 2348012345678',
+      'DOB: 12/05/1990\n2018-2024\nSalary: 08012345678',
+      'Phone: +23480\nMobile: 12345',
+      'Phone: +23480123456789012345',
+      'Phone: ABC08012345678XYZ',
+      'No contact number supplied.',
+    ])('does not select numeric noise or third-party contacts: %s', async (text) => {
+      const out = await importText(header + text)
+      expect(out.profile.phone).toBeUndefined()
+      expect(out.provenance.some((p) => p.field === 'phone')).toBe(false)
+    })
+
+    it('discards an invented model phone number', async () => {
+      vi.mocked(structure).mockResolvedValueOnce({ profile: { phone: '+14155552671' }, warnings: ['Check the draft.'] })
+      const out = await importText(header)
+      expect(out.profile.phone).toBeUndefined()
+      expect(out.warnings).toEqual(['Check the draft.'])
+    })
+
+    it.each(['pdf', 'docx'] as const)('extracts the phone through the actual %s worker', async (kind) => {
+      const text = `${header}Mobile: 08012345678`
+      const buffer = kind === 'pdf' ? await pdfBuffer((doc) => doc.text(text))
+        : await Packer.toBuffer(new Document({ sections: [{ children: text.split('\n').map((line) => new Paragraph(line)) }] }))
+      const out = await importDocument({ buffer })
+      expect(out.profile.phone).toBe('+2348012345678')
+      expect(out.provenance).toContainEqual({ field: 'phone', source: 'document', original: '08012345678' })
+    })
+  })
   it('detects type by magic bytes, not by name', () => {
     expect(detectKind(Buffer.from('%PDF-1.7 ...'))).toBe('pdf')
     expect(detectKind(Buffer.concat([Buffer.from([0x50, 0x4b, 3, 4]), Buffer.from('word/document.xml')]))).toBe('docx')
@@ -223,7 +312,9 @@ describe('embedded links and PDF reader regression', () => {
   it('reads identical generated PDFs repeatedly and concurrently without XRef failures', async () => {
     const buffer = await pdfBuffer((doc) => doc.text(summary), { compress: false })
     for (let i = 0; i < 3; i++) expect(await extractText(buffer, 'pdf')).toBe(summary)
-    expect(await Promise.all(Array.from({ length: 4 }, () => extractText(buffer, 'pdf')))).toEqual(Array(4).fill(summary))
+    const concurrent = await Promise.allSettled(Array.from({ length: 4 }, () => extractText(buffer, 'pdf')))
+    expect(concurrent.filter((r) => r.status === 'fulfilled')).toEqual(Array(2).fill({ status: 'fulfilled', value: summary }))
+    for (const result of concurrent) if (result.status === 'rejected') expect(result.reason).toMatchObject({ code: 'parser_unavailable' })
   })
 
   it('keeps the six-page boundary and rejects scans and encrypted PDFs before AI', async () => {
@@ -233,8 +324,18 @@ describe('embedded links and PDF reader regression', () => {
     await expect(importDocument({ buffer: await pages(6) })).resolves.toMatchObject({ source: 'document' })
     vi.mocked(structure).mockClear()
     await expect(importDocument({ buffer: await pages(7) })).rejects.toMatchObject({ code: 'too_many_pages' })
-    await expect(importDocument({ buffer: await pdfBuffer((doc) => doc.rect(50, 50, 200, 200).fill()) })).rejects.toMatchObject({ code: 'no_text' })
-    await expect(importDocument({ buffer: await pdfBuffer((doc) => doc.text(summary), { userPassword: 'test-only' }) })).rejects.toMatchObject({ code: 'parse_failed' })
+    await expect(importDocument({ buffer: await pdfBuffer((doc) => doc.rect(50, 50, 200, 200).fill()) })).rejects.toMatchObject({ code: 'no_text', message: expect.stringContaining('scanned or image-based') })
+    await expect(importDocument({ buffer: await pdfBuffer((doc) => doc.text(summary), { userPassword: 'test-only' }) })).rejects.toMatchObject({ code: 'encrypted_document' })
     expect(structure).not.toHaveBeenCalled()
+  })
+
+  it('keeps LinkedIn extraction stable when referee contact details are present', async () => {
+    const out = await importText([
+      'Ada Okafor',
+      'Phone: +14155552671',
+      'Referee: Jane Doe, phone +234 901 111 2222',
+      'LinkedIn: www.linkedin.com/in/ada-okafor',
+    ].join('\n'))
+    expect(out.profile.linkedin_url).toBe('www.linkedin.com/in/ada-okafor')
   })
 })
