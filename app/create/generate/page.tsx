@@ -4,7 +4,7 @@ import GenerateStep from '@/components/onboarding/GenerateStep'
 
 export const dynamic = 'force-dynamic'
 
-// New onboarding flow (NEXT_PUBLIC_ONBOARDING_V2=true). Dark by default: the old /create wizard stays the only path.
+// New onboarding flow (NEXT_PUBLIC_ONBOARDING_V2=true). When it is off, /create falls back to /create/import.
 export default function Page() {
   if (!onboardingEnabled()) notFound()
   return <GenerateStep />

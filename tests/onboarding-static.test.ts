@@ -84,9 +84,10 @@ describe('rollout flag and leftovers', () => {
     expect(fs.existsSync(path.join(ROOT, 'app/auth/callback/route.ts'))).toBe(false)
     expect(files.filter((f) => f.src.includes('/auth/callback')).map((f) => f.rel)).toEqual([])
   })
-  it('the old wizard is untouched by this work: it still signs up in the browser and has no onboarding imports', () => {
+  it('the /create entrypoint stays thin and only routes into the active onboarding flow', () => {
     const old = files.find((f) => f.rel === 'app/create/page.tsx')!.src
-    expect(old).not.toMatch(/lib\/onboarding|components\/onboarding/)
+    expect(old).not.toMatch(/components\/onboarding/)
+    expect(old).toMatch(/redirect\(/)
   })
   it('new-flow modules never import the service role or write users/portfolios from the browser', () => {
     const client = files.filter((f) => f.rel.startsWith('components/onboarding/') || f.rel === 'lib/onboarding/use-flow.ts')

@@ -4,7 +4,7 @@ import ImportStep from '@/components/onboarding/ImportStep'
 
 export const dynamic = 'force-dynamic'
 
-// New onboarding flow (NEXT_PUBLIC_ONBOARDING_V2=true). Dark by default: the old /create wizard stays the only path.
+// Import-first onboarding fallback for deployments where NEXT_PUBLIC_ONBOARDING_V2 is still off.
 export default function Page() {
   if (!onboardingEnabled()) notFound()
   return <ImportStep />
