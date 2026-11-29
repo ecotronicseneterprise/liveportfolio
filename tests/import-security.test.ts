@@ -151,7 +151,7 @@ describe('feature flags ship disabled', () => {
   })
   it('the API route and the UI both require the flag to equal exactly "true"', () => {
     const route = fs.readFileSync(path.join(ROOT, 'app/api/import/route.ts'), 'utf8')
-    const page = fs.readFileSync(path.join(ROOT, 'app/create/page.tsx'), 'utf8')
+    const page = fs.readFileSync(path.join(ROOT, 'components/onboarding/ImportStep.tsx'), 'utf8')
     expect(route).toMatch(/process\.env\.IMPORT_ENABLED !== 'true'/)
     expect(page).toMatch(/process\.env\.NEXT_PUBLIC_IMPORT_ENABLED === 'true'/)
   })

@@ -1,9 +1,28 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { normalizeProfile, cleanUrl, stripBulletMarker } from '../lib/connectors/normalize'
 import { mergeResults } from '../lib/connectors/merge'
 import { applyDraftToForm, type FormSlice } from '../lib/connectors/to-form'
-import { detectKind, importDocument, importText } from '../lib/connectors/document'
+import { detectKind, dewrapUrls, extractText, importDocument, importText } from '../lib/connectors/document'
 import { ImportError, type ConnectorResult } from '../lib/connectors/types'
+import { structure } from '../lib/connectors/structure'
+import { Document, ExternalHyperlink, Packer, Paragraph, TextRun } from 'docx'
+import PDFDocument from 'pdfkit'
+
+vi.mock('../lib/connectors/structure', () => ({
+  structure: vi.fn(async () => ({ profile: {}, warnings: [] })),
+}))
+
+function pdfBuffer(draw: (doc: PDFKit.PDFDocument) => void, options: PDFKit.PDFDocumentOptions = {}): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument(options)
+    const chunks: Buffer[] = []
+    doc.on('data', (chunk: Buffer) => chunks.push(chunk))
+    doc.on('error', reject)
+    doc.on('end', () => resolve(Buffer.concat(chunks)))
+    draw(doc)
+    doc.end()
+  })
+}
 
 describe('normalize', () => {
   it('strips bullet markers and drops empty / section-header bullets', () => {
@@ -99,5 +118,123 @@ describe('document guards (no AI call reached)', () => {
   it('enforces the text length bounds with 422-class codes', async () => {
     await expect(importText('too short')).rejects.toMatchObject({ code: 'no_text' })
     await expect(importText('word '.repeat(3000))).rejects.toMatchObject({ code: 'too_long' })
+  })
+})
+
+describe('document profile links (AI mocked; no external calls)', () => {
+  const cv = 'Ada Okafor\nwww.linkedin.com/in/ada-okafor-\nsynth-1\nhttps://github.com/\nada-okafor-synth-1\nBuilt APIs'
+
+  it.each(['text', 'pdf', 'docx'] as const)('extracts wrapped links through the real %s reader', async (kind) => {
+    let out: ConnectorResult
+    if (kind === 'text') {
+      out = await importText(cv)
+    } else if (kind === 'pdf') {
+      out = await importDocument({ buffer: await pdfBuffer((doc) => doc.text(cv)) })
+    } else {
+      const paragraphs = ['Ada Okafor', 'www.linkedin.com/in/ada-okafor-\nsynth-1', 'https://github.com/\nada-okafor-synth-1', 'Built APIs']
+      const buffer = await Packer.toBuffer(new Document({ sections: [{ children: paragraphs.map((p) => new Paragraph({
+        children: p.split('\n').map((line, i) => new TextRun({ text: line, break: i ? 1 : 0 })),
+      })) }] }))
+      out = await importDocument({ buffer })
+    }
+    expect(out.profile.linkedin_url).toBe('www.linkedin.com/in/ada-okafor-synth-1')
+    expect(out.profile.github_url).toBe('https://github.com/ada-okafor-synth-1')
+    expect(structure).toHaveBeenLastCalledWith(expect.stringContaining('www.linkedin.com/in/ada-okafor-synth-1'), { names: undefined })
+  })
+
+  it('repairs multiple breaks while retaining following text and project URLs for AI grounding', async () => {
+    const text = 'Ada Okafor builds APIs.\nhttps://github.com/\nada-\nokafor Skills: Go\nProject: https://example.com/my-\nproject'
+    const repaired = 'Ada Okafor builds APIs.\nhttps://github.com/ada-okafor\nSkills: Go\nProject: https://example.com/my-project'
+    expect(dewrapUrls(text)).toBe(repaired)
+    const out = await importText(text)
+    expect(out.profile.github_url).toBe('https://github.com/ada-okafor')
+    expect(structure).toHaveBeenLastCalledWith(repaired, { names: undefined })
+  })
+
+  it('does not merge prose, complete links, blank lines or section labels into URLs', () => {
+    const text = 'A state-\nof-the-art system\nhttps://github.com/ada/\nExperience\nwww.linkedin.com/in/ada/\nSkills: Go\ngithub.com/\nSkills: Go\ngithub.com/ada-\n\nWork\nhttps://example.com/project.\nExperience'
+    expect(dewrapUrls(text)).toBe(text)
+  })
+
+  it('preserves plain, trailing-slash and query links without capturing surrounding punctuation', async () => {
+    const out = await importText('Ada Okafor builds APIs. GitHub: (github.com/ada-okafor/). LinkedIn: https://ng.linkedin.com/in/ada-okafor/?trk=cv;')
+    expect(out.profile.github_url).toBe('github.com/ada-okafor/')
+    expect(out.profile.linkedin_url).toBe('https://ng.linkedin.com/in/ada-okafor/?trk=cv')
+  })
+
+  it('skips repo paths, invalid logins and lookalike URLs rather than capturing profile substrings', async () => {
+    const text = [
+      'Ada Okafor builds APIs.', 'https://github.com/other/project', 'github.com/bad--login',
+      'notgithub.com/wrong', 'github.com.evil.example/wrong', 'https://evil.example/github.com/wrong',
+      'https://github.com@evil.example/wrong', 'https://evil.example/?link=linkedin.com/in/wrong',
+      'linkedin.com.evil.example/in/wrong', 'https://user@linkedin.com/in/wrong',
+      'https://github.com/ada-okafor', 'www.linkedin.com/in/ada-okafor',
+    ].join('\n')
+    const out = await importText(text)
+    expect(out.profile.github_url).toBe('https://github.com/ada-okafor')
+    expect(out.profile.linkedin_url).toBe('www.linkedin.com/in/ada-okafor')
+  })
+})
+
+describe('embedded links and PDF reader regression', () => {
+  const summary = 'Ada Okafor builds payment APIs with Go and PostgreSQL.'
+  const links = [
+    ['LinkedIn', 'https://www.linkedin.com/in/ada-okafor'],
+    ['GitHub', 'https://github.com/ada-okafor'],
+    ['Ledger project', 'https://example.com/ledger?view=demo&lang=en'],
+    ['Email', 'mailto:ada%40example.com?subject=Hello'],
+    ['Unsupported action', 'javascript:alert(1)'],
+    ['Local file', 'file:///private/cv.txt'],
+  ]
+
+  it.each(['pdf', 'docx'] as const)('recovers labelled %s hyperlinks and email without fetching targets', async (kind) => {
+    const buffer = kind === 'pdf'
+      ? await pdfBuffer((doc) => {
+        doc.text(summary)
+        for (const [label, link] of links) doc.text(label, { link })
+      })
+      : await Packer.toBuffer(new Document({ sections: [{ children: [
+        new Paragraph(summary),
+        ...links.map(([label, link]) => new Paragraph({ children: [new ExternalHyperlink({
+          link, children: [new TextRun(label)],
+        })] })),
+      ] }] }))
+    const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected network request'))
+    try {
+      const text = await extractText(buffer, kind)
+      expect(text).toContain(summary)
+      expect(text).toContain('Ledger project')
+      expect(text).toContain('https://example.com/ledger?view=demo&lang=en')
+      expect(text).not.toContain('javascript:')
+      expect(text).not.toContain('file:///')
+      const out = await importDocument({ buffer })
+      expect(out.profile).toMatchObject({
+        github_url: 'https://github.com/ada-okafor',
+        linkedin_url: 'https://www.linkedin.com/in/ada-okafor',
+        email: 'ada@example.com',
+      })
+      expect(structure).toHaveBeenLastCalledWith(expect.stringContaining('https://example.com/ledger?view=demo&lang=en'), { names: undefined })
+      expect(fetch).not.toHaveBeenCalled()
+    } finally {
+      fetch.mockRestore()
+    }
+  })
+
+  it('reads identical generated PDFs repeatedly and concurrently without XRef failures', async () => {
+    const buffer = await pdfBuffer((doc) => doc.text(summary), { compress: false })
+    for (let i = 0; i < 3; i++) expect(await extractText(buffer, 'pdf')).toBe(summary)
+    expect(await Promise.all(Array.from({ length: 4 }, () => extractText(buffer, 'pdf')))).toEqual(Array(4).fill(summary))
+  })
+
+  it('keeps the six-page boundary and rejects scans and encrypted PDFs before AI', async () => {
+    const pages = (n: number) => pdfBuffer((doc) => {
+      for (let i = 0; i < n; i++) { if (i) doc.addPage(); doc.text(summary) }
+    })
+    await expect(importDocument({ buffer: await pages(6) })).resolves.toMatchObject({ source: 'document' })
+    vi.mocked(structure).mockClear()
+    await expect(importDocument({ buffer: await pages(7) })).rejects.toMatchObject({ code: 'too_many_pages' })
+    await expect(importDocument({ buffer: await pdfBuffer((doc) => doc.rect(50, 50, 200, 200).fill()) })).rejects.toMatchObject({ code: 'no_text' })
+    await expect(importDocument({ buffer: await pdfBuffer((doc) => doc.text(summary), { userPassword: 'test-only' }) })).rejects.toMatchObject({ code: 'parse_failed' })
+    expect(structure).not.toHaveBeenCalled()
   })
 })

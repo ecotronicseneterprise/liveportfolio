@@ -3,9 +3,15 @@
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
-Last updated: 2026-11-29, for the eight-digit email verification fix. The production deployment is triggered by the push; completion of this release has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
+Last updated: 2026-11-29, for CV import link extraction. The production deployment is triggered by the push; completion of this release has not yet been verified. Compare `/api/flags`'s `commit` with `origin/main` before calling the release live. The older inventory below has not been fully re-audited.
 
-## Latest release: eight-digit email verification
+## Latest release: CV import link extraction
+
+- Recovers wrapped profile URLs and embedded PDF/Word hyperlinks, including labelled GitHub/LinkedIn links, project destinations and mailto addresses. Contact detection remains local; structured content and project links still pass through the existing PII/LLM gateway. No extra AI calls or link fetching.
+- PDF imports now use PDF.js instead of the older reader that failed on valid generated files. The worker, standard fonts and character maps are traced into both import routes. Requires Node 22.13+ or 24+; no migration or new environment variable. The six-page, 5 MB and text-length limits are unchanged.
+- Validation: all 1,947 tests and type-check pass. Isolated production build and traced-resource checks passed; the subsequent Windows path correction passed parser tests and type-check. Synthetic PDFs cover repeated/concurrent reads, hidden links, encryption, scans and page limits; Word files cover embedded targets and line breaks. Owner confirmation on a real uploaded CV remains outstanding.
+
+## Previous release: eight-digit email verification
 
 - The owner confirmed link verification works and supplied a production email with an eight-digit code. The shared signup/passwordless validator now accepts exactly eight digits, retaining whitespace normalization and leading zeros. Both screens use matching eight-digit labels.
 - No Supabase OTP-length change or email-template replacement is needed; `{{ .Token }}` already supplies the project's code. Link verification is unchanged. Test the code route with a fresh email before clicking its link.

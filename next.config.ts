@@ -26,8 +26,12 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_BUILD_DIR || '.next',
   // pdfkit reads its own data files from disk, so it must stay a plain Node dependency (not bundled); the CV fonts are read at run time
   // and must be copied into the serverless function.
-  serverExternalPackages: ['pdfkit'],
-  outputFileTracingIncludes: { '/api/cv': ['./lib/cv/fonts/**'] },
+  serverExternalPackages: ['pdfkit', 'pdfjs-dist'],
+  outputFileTracingIncludes: {
+    '/api/cv': ['./lib/cv/fonts/**'],
+    '/api/parse-cv': ['./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs', './node_modules/pdfjs-dist/standard_fonts/**', './node_modules/pdfjs-dist/cmaps/**'],
+    '/api/import': ['./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs', './node_modules/pdfjs-dist/standard_fonts/**', './node_modules/pdfjs-dist/cmaps/**'],
+  },
   images: {
     remotePatterns: [
       ...supabasePattern(),

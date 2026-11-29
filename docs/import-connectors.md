@@ -74,7 +74,21 @@ The CV/pasted text — including name, email and phone — is sent to OpenAI for
 - Scanned / image-only PDFs return `no_text` (no OCR yet).
 - DOCX is limited by size (5MB) only; there is no uncompressed-size guard against zip bombs.
 - Prompt injection in a CV can only influence that user's own draft (schema-enforced output, reviewed in the form), but it is not otherwise filtered.
-- Email / profile URLs from the model are kept only if they literally appear in the source text; other fields are not verified against it.
+- Email and GitHub/LinkedIn profile URLs are detected locally, not taken from model output. Project URLs from the model are kept only if they appear in the source text.
+
+### Wrapped links
+
+PDF, DOCX and pasted text share a conservative URL repair step before local contact detection and AI structuring. It joins line breaks after URL hyphens, underscores and percent signs, plus GitHub's root slash and LinkedIn's `/in/` slash. Following text is preserved; ordinary hyphenated prose and complete profiles with trailing slashes are not joined. Profile candidates are validated by host and path; repository links are not treated as personal GitHub profiles.
+
+Arbitrary breaks inside words are not guessed. No links are fetched and no extra AI calls are added.
+
+### Embedded links and file readers
+
+- PDF imports use `pdfjs-dist` (Node 22.13+ or 24+), replacing the old `pdf-parse` reader that intermittently failed with `bad XRef entry` on valid generated files. Each document has its own loading task, destroyed even on errors. The six-page limit is checked before extracting pages.
+- PDF link annotations are included alongside the page's text, with the overlapping visible label where available. DOCX imports use Mammoth's document tree to preserve hyperlink targets next to their labels, and preserve explicit line breaks. A label such as "LinkedIn" no longer loses its destination.
+- Only HTTP(S) targets without credentials and single-address `mailto:` links are accepted. Script/file actions and internal document jumps are ignored. Word external-file access is off; embedded images are not loaded. The extracted links go through the existing PII gateway before AI structuring; contact fields still come from local detection.
+- PDF.js is a production dependency and stays external to the Next.js bundle. Both import routes trace its worker, standard fonts and character maps into the serverless deployment. No database migration or new environment variable is required.
+- Regression checks use synthetic PDFs and Word files, mocked AI and no target fetching: embedded profiles/project links/mailto, repeated/concurrent PDF reads, six versus seven pages, scans, encryption and corrupt files.
 
 ## GitHub connector (rewritten)
 
