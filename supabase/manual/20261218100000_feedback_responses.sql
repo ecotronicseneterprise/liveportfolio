@@ -10,7 +10,7 @@ create table if not exists public.feedback_responses (
   id            uuid primary key default gen_random_uuid(),
   user_id       uuid not null unique references auth.users (id) on delete cascade,
   disappointed  text not null check (disappointed in ('very', 'somewhat', 'not')),
-  use_case      text not null check (use_case in ('job', 'clients', 'role', 'study', 'speaking', 'other')),
+  use_case      text not null check (use_case in ('job', 'clients', 'role', 'create', 'study', 'speaking', 'other')),
   by_when       text check (char_length(by_when) <= 40),
   quote         text check (char_length(quote) <= 280),
   consent       boolean not null default false,

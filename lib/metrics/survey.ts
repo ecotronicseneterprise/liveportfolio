@@ -9,7 +9,7 @@ export type SurveyRow = {
 }
 
 export const USE_CASE_LABEL: Record<UseCase, string> = {
-  job: 'Looking for a job', clients: 'Winning clients', role: 'Growing in current role',
+  job: 'Looking for a job', clients: 'Winning clients', role: 'Growing in current role', create: 'Showing what I create',
   study: 'Study, scholarship or visa', speaking: 'Speaking and networking', other: 'Something else',
 }
 

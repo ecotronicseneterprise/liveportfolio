@@ -2,7 +2,7 @@
 // Pure helpers only (safe in the browser): the card, the route and the tests share these rules. Link signing: lib/testimonial-links.ts.
 
 export const DISAPPOINTED = ['very', 'somewhat', 'not'] as const
-export const USE_CASES = ['job', 'clients', 'role', 'study', 'speaking', 'other'] as const
+export const USE_CASES = ['job', 'clients', 'role', 'create', 'study', 'speaking', 'other'] as const
 export type Disappointed = (typeof DISAPPOINTED)[number]
 export type UseCase = (typeof USE_CASES)[number]
 
