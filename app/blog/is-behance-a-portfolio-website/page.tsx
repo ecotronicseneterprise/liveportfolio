@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'Is Behance a Portfolio Website? Gallery vs Portfolio Explained | LivePortfolio',
-  description: 'Behance is great for showing work to other designers. Here\'s why it is not the same as having your own portfolio website — and when the difference costs you.',
+  title: 'Is Behance a Portfolio Website? | LivePortfolio',
+  description: 'Behance is great for showing work to other designers. Why it is not the same as your own portfolio website, and when that matters.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'Is Behance a Portfolio Website? Gallery vs Portfolio Explained',
-    description: 'Behance is great for showing work to other designers. Here\'s why it is not the same as having your own portfolio website.',
+    title: 'Is Behance a Portfolio Website?',
+    description: 'Behance is great for showing work to other designers. Why it is not the same as your own portfolio website, and when that matters.',
     url: 'https://liveportfolio.site/blog/is-behance-a-portfolio-website',
     siteName: 'liveportfolio.site',
     type: 'article',
@@ -36,7 +36,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: 'Is Behance a Portfolio Website? The Difference Between a Gallery and a Portfolio',
-  description: 'Behance is great for showing work to other designers. Here\'s why it is not the same as having your own portfolio website.',
+  description: 'Behance is great for showing work to other designers. Why it is not the same as your own portfolio website, and when that matters.',
   author: {
     '@type': 'Person',
     name: 'Clifford Nwanna',

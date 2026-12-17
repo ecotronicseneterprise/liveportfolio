@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { Callout, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'Best Portfolio Builder for Nigerian Tech Professionals in 2026 | LivePortfolio',
-  description: 'Comparing portfolio builders for Nigerian developers, designers, and product managers — Naira pricing, AI features, and what actually works for remote hiring.',
+  title: 'Best Portfolio Builder in Nigeria (2026) | LivePortfolio',
+  description: 'Comparing portfolio builders for Nigerian developers, designers and product managers: Naira pricing, AI features and what works for remote hiring.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'Best Portfolio Builder for Nigerian Tech Professionals in 2026',
+    title: 'Best Portfolio Builder in Nigeria (2026)',
     description: 'Comparing portfolio builders on Naira pricing, AI features, and what actually works for remote hiring.',
     url: 'https://liveportfolio.site/blog/best-portfolio-builder-nigeria',
     siteName: 'liveportfolio.site',
@@ -35,7 +35,7 @@ const breadcrumbJsonLd = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'Best Portfolio Builder for Nigerian Tech Professionals in 2026',
+  headline: 'Best Portfolio Builder in Nigeria (2026)',
   description: 'Comparing portfolio builders on Naira pricing, AI features, and what actually works for remote hiring.',
   author: {
     '@type': 'Person',

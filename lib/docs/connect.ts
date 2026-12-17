@@ -77,7 +77,7 @@ export const CONNECT_CLIENTS: ConnectClient[] = [
   },
   {
     slug: 'other', name: 'Other assistants',
-    blurb: 'Claude Code, Gemini CLI, Cursor and VS Code. Only the Claude Code command has been confirmed to work; the others may need manual setup in the tool\'s MCP settings.',
+    blurb: 'Claude Code, Gemini CLI, Cursor and VS Code. Only the Claude Code command is confirmed; the others may need manual setup in the tool\'s MCP settings.',
     commands: [
       { label: 'Claude Code', text: `claude mcp add --transport http liveportfolio ${MCP_URL}` },
       { label: 'Gemini CLI (may need manual setup)', text: `gemini mcp add --scope user --transport http liveportfolio ${MCP_URL}` },

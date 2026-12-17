@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, Checklist, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'Portfolio for Web Developers: The Structure That Actually Gets Read | LivePortfolio',
-  description: "Not sure what your developer portfolio needs? Here's the exact section structure recruiters expect — and the mistakes that make good developers look unprepared.",
+  title: 'Portfolio for Web Developers: The Structure | LivePortfolio',
+  description: "What your developer portfolio needs: the section structure people expect, and the mistakes that make good developers look unprepared.",
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'Portfolio for Web Developers: The Structure That Actually Gets Read',
+    title: 'Portfolio for Web Developers: The Structure',
     description: "The exact section structure recruiters expect — and the mistakes that make good developers look unprepared.",
     url: 'https://liveportfolio.site/blog/portfolio-for-web-developers',
     siteName: 'liveportfolio.site',
@@ -35,7 +35,7 @@ const breadcrumbJsonLd = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'Portfolio for Web Developers: The Structure That Actually Gets Read',
+  headline: 'Portfolio for Web Developers: The Structure',
   description: "The exact section structure recruiters expect — and the mistakes that make good developers look unprepared.",
   author: {
     '@type': 'Person',

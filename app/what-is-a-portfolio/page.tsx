@@ -8,7 +8,7 @@ import LandingNav from '@/components/LandingNav'
 import ContactLinks from '@/components/ContactLinks'
 
 export const metadata: Metadata = {
-  title: 'What Is a Portfolio? The Complete Guide for Professionals | LivePortfolio',
+  title: 'What Is a Portfolio? A Complete Guide | LivePortfolio',
   description: 'A portfolio shows what you do and what you have achieved. Learn what a professional portfolio needs, what to include, and how to start one from your CV.',
   alternates: { canonical: 'https://liveportfolio.site/what-is-a-portfolio' },
   openGraph: {

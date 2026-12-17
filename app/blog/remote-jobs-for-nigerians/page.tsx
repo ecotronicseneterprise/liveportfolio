@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, Checklist, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'Remote Jobs for Nigerians: The Portfolio Trick That Gets You Noticed | LivePortfolio',
-  description: "Applying for remote jobs from Nigeria? Here's why a strong portfolio link gets you further than a perfectly formatted CV — and how to build one fast.",
+  title: 'Remote Jobs for Nigerians: The Portfolio Edge',
+  description: "Applying for remote jobs from Nigeria? Why a strong portfolio link gets you further than a perfectly formatted CV, and how to build one.",
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'Remote Jobs for Nigerians: The Portfolio Trick That Gets You Noticed',
+    title: 'Remote Jobs for Nigerians: The Portfolio Edge',
     description: "Why a strong portfolio link gets you further than a perfectly formatted CV — and how to build one fast.",
     url: 'https://liveportfolio.site/blog/remote-jobs-for-nigerians',
     siteName: 'liveportfolio.site',
@@ -35,7 +35,7 @@ const breadcrumbJsonLd = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'Remote Jobs for Nigerians: The Portfolio Trick That Gets You Noticed',
+  headline: 'Remote Jobs for Nigerians: The Portfolio Edge',
   description: "Why a strong portfolio link gets you further than a perfectly formatted CV — and how to build one fast.",
   author: {
     '@type': 'Person',

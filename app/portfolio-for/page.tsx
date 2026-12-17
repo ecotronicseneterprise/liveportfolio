@@ -11,8 +11,8 @@ import { SITE_OG_IMAGE } from '@/lib/seo/og'
 const SITE = 'https://liveportfolio.site'
 
 export const metadata: Metadata = {
-  title: 'Portfolio Websites by Profession: What to Show and How | LivePortfolio',
-  description: 'Guides for building a portfolio website in your profession: developers, designers, analysts, accountants, nurses, doctors, graduates and more. Build and preview free.',
+  title: 'Portfolio Websites by Profession | LivePortfolio',
+  description: 'Guides to a portfolio website in your profession: developers, designers, analysts, accountants, nurses, doctors, graduates and more. Preview free.',
   alternates: { canonical: `${SITE}/portfolio-for` },
   openGraph: { images: [SITE_OG_IMAGE],
     title: 'Portfolio Websites by Profession | LivePortfolio',

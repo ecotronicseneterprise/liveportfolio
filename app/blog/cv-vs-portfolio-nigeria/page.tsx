@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'CV vs Portfolio: What Nigerian Job Seekers Often Get Wrong | LivePortfolio',
-  description: 'Should you send a CV, a portfolio, or both? Here\'s how Nigerian professionals can use each one correctly — and the common mistake that costs interviews.',
+  title: 'CV vs Portfolio in Nigeria: Which to Send | LivePortfolio',
+  description: 'Should you send a CV, a portfolio or both? How Nigerian professionals can use each one well, and the common mistake that costs interviews.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'CV vs Portfolio: What Nigerian Job Seekers Often Get Wrong',
-    description: "Should you send a CV, a portfolio, or both? Here's how to use each one correctly.",
+    title: 'CV vs Portfolio in Nigeria: Which to Send',
+    description: "Should you send a CV, a portfolio or both? How Nigerian professionals can use each one well, and the common mistake that costs interviews.",
     url: 'https://liveportfolio.site/blog/cv-vs-portfolio-nigeria',
     siteName: 'liveportfolio.site',
     type: 'article',
@@ -35,8 +35,8 @@ const breadcrumbJsonLd = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'CV vs Portfolio: What Nigerian Job Seekers Often Get Wrong',
-  description: "Should you send a CV, a portfolio, or both? Here's how to use each one correctly.",
+  headline: 'CV vs Portfolio in Nigeria: Which to Send',
+  description: "Should you send a CV, a portfolio or both? How Nigerian professionals can use each one well, and the common mistake that costs interviews.",
   author: {
     '@type': 'Person',
     name: 'Clifford Nwanna',

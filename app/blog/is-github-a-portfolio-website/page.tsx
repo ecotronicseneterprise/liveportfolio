@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'Is GitHub a Portfolio Website? What Recruiters Actually See | LivePortfolio',
-  description: "Your GitHub profile shows your code. It does not tell a non-technical recruiter why any of it matters. Here's the real gap between a GitHub profile and a portfolio.",
+  title: 'Is GitHub a Portfolio Website? | LivePortfolio',
+  description: "Your GitHub shows your code, but not why it matters to someone non-technical. The real gap between a GitHub profile and a portfolio.",
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'Is GitHub a Portfolio Website? What Recruiters Actually See',
-    description: "Your GitHub profile shows your code. It does not tell a non-technical recruiter why any of it matters.",
+    title: 'Is GitHub a Portfolio Website?',
+    description: "Your GitHub shows your code, but not why it matters to someone non-technical. The real gap between a GitHub profile and a portfolio.",
     url: 'https://liveportfolio.site/blog/is-github-a-portfolio-website',
     siteName: 'liveportfolio.site',
     type: 'article',
@@ -35,8 +35,8 @@ const breadcrumbJsonLd = {
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'Is GitHub a Portfolio Website? What Recruiters Actually See',
-  description: 'Your GitHub profile shows your code. The gap between that and a portfolio is what this article explains.',
+  headline: 'Is GitHub a Portfolio Website?',
+  description: 'Your GitHub shows your code, but not why it matters to someone non-technical. The real gap between a GitHub profile and a portfolio.',
   author: {
     '@type': 'Person',
     name: 'Clifford Nwanna',

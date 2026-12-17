@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, StepCard, Checklist, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'How to Create a Developer Portfolio That Gets You Hired — liveportfolio.site',
+  title: 'How to Create a Developer Portfolio | LivePortfolio',
   description: 'Learn exactly what to include in a developer portfolio, the 6 sections that matter, and the common mistakes that get candidates skipped.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'How to Create a Developer Portfolio That Gets You Hired',
+    title: 'How to Create a Developer Portfolio',
     description: 'The 6 sections every portfolio needs, the mistakes that get you skipped, and how to build one fast.',
     url: 'https://liveportfolio.site/blog/how-to-create-a-developer-portfolio',
     siteName: 'liveportfolio.site',
@@ -28,14 +28,14 @@ const breadcrumbJsonLd = {
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://liveportfolio.site' },
     { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://liveportfolio.site/blog' },
-    { '@type': 'ListItem', position: 3, name: 'How to Create a Developer Portfolio That Gets You Hired', item: 'https://liveportfolio.site/blog/how-to-create-a-developer-portfolio' },
+    { '@type': 'ListItem', position: 3, name: 'How to Create a Developer Portfolio', item: 'https://liveportfolio.site/blog/how-to-create-a-developer-portfolio' },
   ],
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'How to Create a Developer Portfolio That Gets You Hired',
+  headline: 'How to Create a Developer Portfolio',
   description: 'The 6 sections every portfolio needs, the mistakes that get you skipped, and how to build one fast.',
   author: {
     '@type': 'Person',

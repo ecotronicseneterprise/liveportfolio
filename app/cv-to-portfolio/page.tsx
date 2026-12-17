@@ -9,7 +9,7 @@ import ContactLinks from '@/components/ContactLinks'
 import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 export const metadata: Metadata = {
-  title: { absolute: 'CV to Portfolio Website: Created for You From Your CV | LivePortfolio' },
+  title: { absolute: 'CV to Portfolio Website: Made From Your CV | LivePortfolio' },
   description: 'Turn your CV into a professional portfolio website, created for you, with one link to share. Free to build and preview; no credit card needed.',
   alternates: { canonical: 'https://liveportfolio.site/cv-to-portfolio' },
   openGraph: { images: [SITE_OG_IMAGE],

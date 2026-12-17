@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: "Is Notion a Portfolio? It's Clever — Here's Where It Breaks Down | LivePortfolio",
-  description: "Notion portfolio pages are surprisingly popular. Here's why people build them, what actually works, and the three places where a real portfolio website pulls ahead.",
+  title: "Is Notion a Portfolio? Pros and Limits | LivePortfolio",
+  description: "Notion portfolio pages are popular. Why people build them, what works, and three places where a real portfolio website pulls ahead.",
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: "Is Notion a Portfolio? It's Clever — Here's Where It Breaks Down",
-    description: "Notion portfolio pages are surprisingly popular. Here's what works and where a real portfolio website pulls ahead.",
+    title: "Is Notion a Portfolio? Pros and Limits",
+    description: "Notion portfolio pages are popular. Why people build them, what works, and three places where a real portfolio website pulls ahead.",
     url: 'https://liveportfolio.site/blog/is-notion-a-portfolio',
     siteName: 'liveportfolio.site',
     type: 'article',
@@ -36,7 +36,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: "Is Notion a Portfolio? It's a Clever Workaround — Here's Where It Breaks Down",
-  description: "Notion portfolio pages are surprisingly popular. Here's what works and where a real portfolio website pulls ahead.",
+  description: "Notion portfolio pages are popular. Why people build them, what works, and three places where a real portfolio website pulls ahead.",
   author: {
     '@type': 'Person',
     name: 'Clifford Nwanna',

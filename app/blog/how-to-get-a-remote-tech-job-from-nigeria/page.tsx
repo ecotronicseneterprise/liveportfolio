@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, Checklist, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'How to Get a Remote Tech Job From Nigeria in 2026 — liveportfolio.site',
+  title: 'How to Get a Remote Tech Job From Nigeria | LivePortfolio',
   description: 'A practical guide to landing remote tech work from Nigeria. Covers the skills that get hired, where to apply, and why rejection is normal.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'How to Get a Remote Tech Job From Nigeria in 2026',
+    title: 'How to Get a Remote Tech Job From Nigeria',
     description: 'The skills that get hired, where to apply, and why 100 applications before your first offer is completely normal.',
     url: 'https://liveportfolio.site/blog/how-to-get-a-remote-tech-job-from-nigeria',
     siteName: 'liveportfolio.site',
@@ -28,14 +28,14 @@ const breadcrumbJsonLd = {
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://liveportfolio.site' },
     { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://liveportfolio.site/blog' },
-    { '@type': 'ListItem', position: 3, name: 'How to Get a Remote Tech Job From Nigeria in 2026', item: 'https://liveportfolio.site/blog/how-to-get-a-remote-tech-job-from-nigeria' },
+    { '@type': 'ListItem', position: 3, name: 'How to Get a Remote Tech Job From Nigeria', item: 'https://liveportfolio.site/blog/how-to-get-a-remote-tech-job-from-nigeria' },
   ],
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'How to Get a Remote Tech Job From Nigeria in 2026',
+  headline: 'How to Get a Remote Tech Job From Nigeria',
   description: 'A practical guide to landing remote tech work from Nigeria. Covers the skills that get hired, where to apply, and the numbers game.',
   author: {
     '@type': 'Person',

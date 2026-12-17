@@ -2,11 +2,11 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, StepCard, Checklist, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'What Recruiters Actually Value in a Portfolio — liveportfolio.site',
+  title: 'What Recruiters Look for in a Portfolio | LivePortfolio',
   description: 'A recruiter has 7 seconds before they decide. Here is exactly what they are scanning for, and the red flags that get candidates skipped immediately.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'What Recruiters Actually Value in a Portfolio',
+    title: 'What Recruiters Look for in a Portfolio',
     description: 'The 7-second scan, projects with outcomes, and the red flags that get candidates skipped.',
     url: 'https://liveportfolio.site/blog/what-recruiters-look-for-in-a-portfolio',
     siteName: 'liveportfolio.site',
@@ -28,14 +28,14 @@ const breadcrumbJsonLd = {
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://liveportfolio.site' },
     { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://liveportfolio.site/blog' },
-    { '@type': 'ListItem', position: 3, name: 'What Recruiters Actually Value in a Portfolio', item: 'https://liveportfolio.site/blog/what-recruiters-look-for-in-a-portfolio' },
+    { '@type': 'ListItem', position: 3, name: 'What Recruiters Look for in a Portfolio', item: 'https://liveportfolio.site/blog/what-recruiters-look-for-in-a-portfolio' },
   ],
 }
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: 'What Recruiters Actually Value in a Portfolio',
+  headline: 'What Recruiters Look for in a Portfolio',
   description: 'The 7-second scan, what makes a portfolio stand out, and the red flags that end applications immediately.',
   author: {
     '@type': 'Person',

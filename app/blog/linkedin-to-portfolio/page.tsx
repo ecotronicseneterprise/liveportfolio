@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: "LinkedIn to Portfolio: Turn Your Profile Into a Website Recruiters Remember | LivePortfolio",
-  description: "Your LinkedIn is not a portfolio — it is a discovery tool. Here's how to turn the same experience into a portfolio website that makes a stronger impression.",
+  title: "LinkedIn to Portfolio Website: How to Do It | LivePortfolio",
+  description: "LinkedIn is a discovery tool, not a portfolio. How to turn the same experience into a portfolio website that makes a stronger impression.",
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'LinkedIn to Portfolio: Turn Your Profile Into a Website Recruiters Remember',
-    description: "Your LinkedIn is not a portfolio — it is a discovery tool. Here's how to go further.",
+    title: 'LinkedIn to Portfolio Website: How to Do It',
+    description: "LinkedIn is a discovery tool, not a portfolio. How to turn the same experience into a portfolio website that makes a stronger impression.",
     url: 'https://liveportfolio.site/blog/linkedin-to-portfolio',
     siteName: 'liveportfolio.site',
     type: 'article',
@@ -36,7 +36,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: "LinkedIn to Portfolio: Why Your Profile Alone Isn't Enough Anymore",
-  description: "Your LinkedIn is not a portfolio — it is a discovery tool. Here's how to go further.",
+  description: "LinkedIn is a discovery tool, not a portfolio. How to turn the same experience into a portfolio website that makes a stronger impression.",
   author: {
     '@type': 'Person',
     name: 'Clifford Nwanna',

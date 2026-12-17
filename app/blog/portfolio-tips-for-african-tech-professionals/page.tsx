@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, Checklist, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'Portfolio Tips for African Tech Professionals — liveportfolio.site',
+  title: 'Portfolio Tips for African Tech Professionals',
   description: 'How to stand out to global recruiters as an African tech professional. Frame your projects with outcomes and build a portfolio that travels.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {

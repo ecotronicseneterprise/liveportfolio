@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, StepCard, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: 'Portfolio for Bootcamp Graduates — How to Get Hired With Little Experience | LivePortfolio',
+  title: 'Portfolio for Bootcamp Graduates | LivePortfolio',
   description: 'You have more to show than you think. A guide for ALX, Andela, and bootcamp graduates on turning coursework into a portfolio that gets callbacks.',
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {

@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import { PullQuote, Callout, KeyTakeaway, CTASection, RelatedArticles } from '../BlogComponents'
 
 export const metadata: Metadata = {
-  title: "How to Build a Portfolio With No Experience — Nigeria Guide | LivePortfolio",
-  description: "No full-time job yet? Here's how to build a real portfolio using coursework, personal projects, and freelance work — even without a single official role.",
+  title: "How to Build a Portfolio With No Experience | LivePortfolio",
+  description: "No full-time job yet? Build a real portfolio from coursework, personal projects and freelance work, even without an official role.",
   authors: [{ name: 'Clifford Nwanna', url: 'mailto:ecotronics.nterprise@gmail.com' }],
   openGraph: {
-    title: 'How to Build a Portfolio With No Experience — Nigeria Guide',
-    description: "No full-time job yet? Here's how to build a real portfolio using coursework, personal projects, and freelance work.",
+    title: 'How to Build a Portfolio With No Experience',
+    description: "No full-time job yet? Build a real portfolio from coursework, personal projects and freelance work, even without an official role.",
     url: 'https://liveportfolio.site/blog/how-to-build-a-portfolio-with-no-experience-nigeria',
     siteName: 'liveportfolio.site',
     type: 'article',
@@ -36,7 +36,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
   headline: "How to Build a Portfolio With No Experience — Yes, It's Possible",
-  description: "No full-time job yet? Here's how to build a real portfolio using coursework, personal projects, and freelance work.",
+  description: "No full-time job yet? Build a real portfolio from coursework, personal projects and freelance work, even without an official role.",
   author: {
     '@type': 'Person',
     name: 'Clifford Nwanna',
