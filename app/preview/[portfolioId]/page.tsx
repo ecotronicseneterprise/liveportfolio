@@ -118,7 +118,7 @@ function CelebrationOverlay({
 
         <div className="text-4xl mb-3 text-center" />
         <h2 className="text-xl font-bold text-gray-900 mb-1 text-center">Your portfolio is live.</h2>
-        <p className="text-gray-500 text-sm mb-5 text-center">Share it and start getting noticed.</p>
+        <p className="text-gray-500 text-sm mb-5 text-center">Send it whenever someone asks what you do.</p>
 
         {/* URL copy */}
         <div className="flex items-center gap-2 bg-gray-50 rounded-xl px-4 py-2.5 mb-4">

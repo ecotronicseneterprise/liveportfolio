@@ -171,10 +171,10 @@ function portfolioProgress(content: Partial<PortfolioContent>): PortfolioProgres
   else improvements.push({ id: 'role', title: 'Add your role', detail: 'A clear role tells visitors what you do at a glance.', cta: 'Add your current role', severity: 88 })
 
   if (content.headline?.trim()) raw += 10
-  else improvements.push({ id: 'headline', title: 'Write a headline', detail: 'Your headline is the fastest way to explain your value.', cta: 'Add a one-line headline', severity: 96 })
+  else improvements.push({ id: 'headline', title: 'Write a headline', detail: 'Your headline says what you do, in one line.', cta: 'Add a one-line headline', severity: 96 })
 
   if (content.location?.trim()) raw += 5
-  else improvements.push({ id: 'location', title: 'Add your location', detail: 'Location helps recruiters understand your market and availability.', cta: 'Add your city or country', severity: 54 })
+  else improvements.push({ id: 'location', title: 'Add your location', detail: 'Location helps people understand where you work and when you are available.', cta: 'Add your city or country', severity: 54 })
 
   if (content.avatar_url?.trim()) raw += 10
   else improvements.push({ id: 'avatar', title: 'Add a profile photo', detail: 'A strong photo makes the portfolio feel more credible and complete.', cta: 'Upload a profile photo', severity: 100 })
@@ -234,7 +234,7 @@ function portfolioProgress(content: Partial<PortfolioContent>): PortfolioProgres
     ? 'Strong foundation — keep sharpening proof and outcomes.'
     : score >= 60
     ? 'You are building momentum — a few key additions will make this feel much stronger.'
-    : 'Your portfolio has started well — complete the essentials to make it feel hireable.'
+    : 'Your portfolio has started well — complete the essentials so it shows what you can do.'
 
   return { score, summary, next, improvements: sorted }
 }

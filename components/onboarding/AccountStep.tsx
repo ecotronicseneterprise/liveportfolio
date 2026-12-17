@@ -1,5 +1,6 @@
 'use client'
 
+import { VALUE } from '@/lib/copy/positioning'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Turnstile from './Turnstile'
@@ -123,7 +124,8 @@ export default function AccountStep() {
     <FlowShell step="account" aside={<ValuePanel />}>
       <div className="lp-stack">
         <h1 className="lp-title">{t('account.title')}</h1>
-        <p className="lp-lede">{t('account.lede')}</p>
+        <p className="lp-lede">{VALUE}</p>
+        <p className="lp-fine">{t('account.lede')}</p>
         {perk.invite && <p role="note" className="lp-msg">{t('account.inviteFree')}</p>}
         {perk.bootcamp && !perk.invite && <p role="note" className="lp-msg">{t('account.bootcamp', { name: perk.bootcamp })}</p>}
         <div role="tablist" className="lp-seg">

@@ -65,7 +65,7 @@ export default function CvCard({ accessToken, isPro, refreshKey, onUpgrade }: { 
   return (
     <div className="bg-white rounded-2xl p-5" style={{ border: '1px solid #E5E7EB', boxShadow: '0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04)' }} aria-labelledby="cv-card-title">
       <p id="cv-card-title" style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>Your CV</p>
-      <p className="text-sm text-gray-600 mb-4">Built from your saved portfolio each time you download, so it is never out of date. Plain, one-column layout that recruiters&apos; systems can read.</p>
+      <p className="text-sm text-gray-600 mb-4">Built from your saved portfolio each time you download, so it is never out of date. Plain, one-column layout that hiring and application systems can read.</p>
 
       <div className="flex flex-wrap gap-2 mb-3">
         <button type="button" onClick={() => download('pdf')} disabled={busy !== null}
