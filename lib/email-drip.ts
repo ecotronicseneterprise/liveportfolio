@@ -51,11 +51,11 @@ const FLOW_A: Record<number, { subject: string; html: (email: string) => string 
     `, email),
   },
   6: {
-    subject: 'Put your work one click from your next application',
+    subject: 'Put your work one click away, wherever you introduce yourself',
     html: (email) => baseLayout(`
       ${heading('Give people a simple way to explore your work.')}
-      ${para('Once your portfolio is published, add its link to your CV, your LinkedIn Featured section, and your email signature. In applications, point to the project most relevant to the role.')}
-      ${para('A portfolio does not guarantee an interview. It gives someone reviewing your application a place to see the detail behind your experience.')}
+      ${para('Once your portfolio is published, add its link to your CV, your LinkedIn Featured section, and your email signature. When you send it to someone, whether for a job, a client or a promotion, point to the project most relevant to them.')}
+      ${para('A portfolio does not guarantee a result. It gives the person you send it to a place to see the detail behind your experience, without you explaining it all from scratch.')}
       ${ctaButton('Explore publishing plans', DASHBOARD_URL)}
     `, email),
   },
@@ -146,7 +146,7 @@ export async function sendMonthlyViews(
   const html = baseLayout(`
     ${heading(`Your portfolio got ${viewCount} view${viewCount === 1 ? '' : 's'} last month.`)}
     ${para(`Top traffic source: <strong>${topSource}</strong>.`)}
-    ${para('The more places you share your link — job applications, LinkedIn bio, WhatsApp status, email signature — the more that number grows.')}
+    ${para('The more places you share your link (applications and proposals, LinkedIn bio, WhatsApp status, email signature), the more that number grows.')}
     ${ctaButton('Share my portfolio', DASHBOARD_URL)}
   `, email)
 
@@ -229,7 +229,7 @@ export function renderCohortEmail(step: CohortStep, c: CohortCtx): { subject: st
     case 'cv':
       return wrap(`
         ${heading('Make your best project impossible to miss.')}
-        ${para('Recruiters read the first project and its result. Put your strongest one first, and write what changed because of it, with a number if you have one.')}
+        ${para('People read the first project and its result. Put your strongest one first, and write what changed because of it, with a number if you have one.')}
         ${ctaButton('Edit my portfolio', DASHBOARD_URL)}
       `, 'Make your best project impossible to miss')
     case 'fresh':

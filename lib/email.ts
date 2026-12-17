@@ -1,3 +1,4 @@
+import { TAGLINE, VALUE } from '@/lib/copy/positioning'
 import { Resend } from 'resend'
 import { SUPPORT_EMAIL } from '@/lib/brand'
 import { PLANS } from '@/lib/plans'
@@ -52,8 +53,7 @@ export const emailTemplates = {
           Welcome.
         </h1>
         <p style="color: #555; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
-          Paste this link into your next job application, your LinkedIn bio,
-          and your WhatsApp status.
+          Send it whenever someone asks what you do: in an application or a proposal, on your LinkedIn profile, in your WhatsApp status or your e-mail signature.
         </p>
         <a href="${portfolioUrl}"
            style="display: inline-block; background: #0A66C2; color: white;
@@ -63,7 +63,7 @@ export const emailTemplates = {
         </a>
         <p style="color: #888; font-size: 13px; margin-top: 32px;
                   border-top: 1px solid #eee; padding-top: 16px;">
-          liveportfolio.site — Professional portfolios for tech talent
+          liveportfolio.site — ${TAGLINE}
         </p>
       </div>
     `,
@@ -78,7 +78,7 @@ export const emailTemplates = {
           Hi ${name}, welcome aboard.
         </h1>
         <p style="color: #555; font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
-          Your account is set up. Complete your portfolio and go live in minutes.
+          Your account is set up. ${VALUE} Build and preview it free, and publish when you are ready.
         </p>
         <a href="https://liveportfolio.site/create"
            style="display: inline-block; background: #0A66C2; color: white;
@@ -88,7 +88,7 @@ export const emailTemplates = {
         </a>
         <p style="color: #888; font-size: 13px; margin-top: 32px;
                   border-top: 1px solid #eee; padding-top: 16px;">
-          liveportfolio.site — Professional portfolios for tech talent
+          liveportfolio.site — ${TAGLINE}
         </p>
       </div>
     `,
@@ -113,7 +113,7 @@ export const emailTemplates = {
         </a>
         <p style="color: #888; font-size: 13px; margin-top: 32px;
                   border-top: 1px solid #eee; padding-top: 16px;">
-          liveportfolio.site — Professional portfolios for tech talent
+          liveportfolio.site — ${TAGLINE}
         </p>
       </div>
     `,

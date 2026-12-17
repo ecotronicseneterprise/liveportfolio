@@ -1,3 +1,4 @@
+import { TAGLINE } from '@/lib/copy/positioning'
 import { SUPPORT_EMAIL } from '@/lib/brand'
 
 export const escapeEmailText = (value: string) => value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -24,7 +25,7 @@ ${unsubscribeUrl ? `<br><a href="${escapeEmailText(unsubscribeUrl)}" style="disp
 export function renderPortfolioWelcome(firstName: string, previewUrl: string, address?: string): string {
   return emailLayout(`
 <h1 style="margin:0 0 16px;font-size:26px;line-height:34px;color:#172B4D;">Welcome to LivePortfolio, ${escapeEmailText(firstName)}.</h1>
-<p style="font-size:16px;line-height:26px;color:#42526E;">Your work deserves more than a line on your CV. Your portfolio is ready to review and make your own.</p>
+<p style="font-size:16px;line-height:26px;color:#42526E;">${TAGLINE} Your portfolio is ready to review and make your own.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#F0F6FD"><tr><td style="padding:18px;font-size:15px;line-height:25px;color:#172B4D;">
 <strong>Start with these three checks</strong><br>1. Does your introduction explain what you do?<br>2. Does one project show your contribution and its result?<br>3. Are your contact details correct?</td></tr></table>
 ${emailButton('Review my portfolio', previewUrl)}
