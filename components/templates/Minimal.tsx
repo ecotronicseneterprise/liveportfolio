@@ -10,12 +10,14 @@ const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
   display: 'swap',
+  preload: false,
 })
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
   variable: '--font-dm-sans',
   display: 'swap',
+  preload: false,
 })
 
 export interface PortfolioAward { title: string; issuer: string; year?: string; description?: string; url?: string }

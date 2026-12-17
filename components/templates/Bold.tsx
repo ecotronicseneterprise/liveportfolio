@@ -12,12 +12,14 @@ const spaceMono = Space_Mono({
   weight: ['400', '700'],
   variable: '--font-space-mono',
   display: 'swap',
+  preload: false,
 })
 
 const sora = Sora({
   subsets: ['latin'],
   variable: '--font-sora',
   display: 'swap',
+  preload: false,
 })
 
 function useTypewriter(text: string, speed = 60) {
