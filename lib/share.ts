@@ -1,9 +1,11 @@
 // One set of share links for a live portfolio, worded for any use (a job, a client, a panel, a talk), not only for job hunting.
 // LinkedIn takes only the URL; the others get one short line. No "built with" plug: people share their own work, not our ad.
 
+import { SHARE_LINE } from '@/lib/copy/positioning'
+
 export type ShareChannel = 'whatsapp' | 'linkedin' | 'x' | 'email'
 
-export const SHARE_TEXT = 'Everything I’ve done, in one link:'
+export const SHARE_TEXT = SHARE_LINE
 export const SHARE_SUBJECT = 'My portfolio'
 
 export function shareLinks(url: string): { channel: ShareChannel; label: string; href: string }[] {
