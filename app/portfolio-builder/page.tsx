@@ -8,11 +8,14 @@ import LandingNav from '@/components/LandingNav'
 import ContactLinks from '@/components/ContactLinks'
 
 export const metadata: Metadata = {
-  title: { absolute: 'Portfolio Builder That Starts From Your CV | LivePortfolio' },
-  description: 'A portfolio created for you from your CV or a few answers, not a blank canvas. Edit it, preview it free, and publish one link when you are ready.',
+  // SEO page: 'AI portfolio builder' and 'portfolio generator' are what people search for, so they are allowed here (see
+  // SEO_SEARCH_TERMS in lib/copy/positioning.ts). The homepage and product copy never describe LivePortfolio this way.
+  title: { absolute: 'AI Portfolio Builder: Start From Your CV | LivePortfolio' },
+  description: 'An AI portfolio builder that starts from your CV or a few answers, not a blank canvas. Edit it, preview it free, publish one link when ready.',
+  keywords: ['AI portfolio builder', 'portfolio generator', 'portfolio builder', 'CV to portfolio', 'portfolio website'],
   alternates: { canonical: 'https://liveportfolio.site/portfolio-builder' },
   openGraph: {
-    title: 'Portfolio Builder That Starts From Your CV',
+    title: 'AI Portfolio Builder: Start From Your CV',
     description: 'Start from your CV or a few answers, not a blank page. No design skills needed.',
     url: 'https://liveportfolio.site/portfolio-builder',
     type: 'website',
@@ -77,7 +80,7 @@ export default function PortfolioBuilderPage() {
       {/* ── What makes it AI ── */}
       <section className="w-full bg-gray-50 border-b border-gray-100">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
-          <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-4">What "created for you" means</h2>
+          <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-4">What makes it an AI portfolio builder, specifically</h2>
           <p className="text-base text-gray-500 leading-[1.8] max-w-2xl">
             It's the part that actually saves you time. You upload your CV or answer a few questions. LivePortfolio reads your experience, picks out what's worth highlighting, and writes portfolio copy that sounds professional and specific, not generic. You're not filling in a template. You start from a first draft you can edit and publish.
           </p>

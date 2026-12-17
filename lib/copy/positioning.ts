@@ -72,3 +72,10 @@ export const SHARE_LINE = "Here's what I do, in one link:"
 
 /** Phrases that put the product in a box it has outgrown. tests/positioning.test.ts fails the build if they appear outside the allowlist. */
 export const BANNED_PHRASES = ['for job seekers', 'hireable', 'fastest way', 'serious applicants', 'ai portfolio builder', 'portfolio generator', 'for tech talent', 'for tech professionals'] as const
+
+/**
+ * Search terms people type into Google. They stay banned as a description of LivePortfolio (homepage, headline, product copy, e-mails,
+ * llms.txt), but the SEO landing pages exist to rank for them, so those pages and their metadata may use them.
+ */
+export const SEO_SEARCH_TERMS = ['ai portfolio builder', 'portfolio generator'] as const
+export const SEO_LANDING_PAGES = ['portfolio-builder', 'cv-to-portfolio', 'free-portfolio-website', 'what-is-a-portfolio'] as const

@@ -36,10 +36,12 @@ describe('every surface reads the positioning', () => {
     expect(read('app/opengraph-image.tsx')).toContain('{TAGLINE}')
     expect(read('app/twitter-image.tsx')).toContain('TAGLINE')
   })
-  it('the SEO pages promise no speed we have not measured and never call it an AI portfolio builder', () => {
+  // 'AI portfolio builder' is allowed on the SEO landing pages (it is what people search for); the blog index is not one of them.
+  it('the SEO pages promise no speed we have not measured, and only the SEO landing pages use the search terms', () => {
+    expect(read('app/blog/page.tsx')).not.toMatch(/AI Portfolio Builder/i)
     for (const f of ['app/cv-to-portfolio/page.tsx', 'app/portfolio-builder/page.tsx', 'app/free-portfolio-website/page.tsx', 'app/what-is-a-portfolio/page.tsx', 'app/blog/page.tsx']) {
       const src = read(f)
-      expect(src, f).not.toMatch(/in minutes|in 5 minutes|under 5 minutes|cup of tea|AI Portfolio Builder|tech role|get hired faster/i)
+      expect(src, f).not.toMatch(/in minutes|in 5 minutes|under 5 minutes|cup of tea|tech role|get hired faster/i)
       expect(src, f).toContain('{CTA}')
       expect(src, f).toMatch(/withSrc\(CREATE_HREF, '[a-z_]+'\)/)
     }
