@@ -275,6 +275,7 @@
     },
     "proBadge": "Pro",
     "testimonialsTitle": "What people say",
+    "testimonialGift": "Received Pro free",
     "typefaces": "Typefaces: {fonts}.",
     "howTitle": "How it works",
     "faqTitle": "Questions people ask",
@@ -362,6 +363,35 @@
     "refundUnavailable": "We could not send your request just now, so nothing was sent. Please try again in a few minutes, or e-mail {email}.",
     "upgradeTitle": "Upgrade to Pro",
     "upgradeLead": "You keep the time left on Basic, and Pro adds 12 months on top."
+  },
+  "feedback": {
+    "title": "Three quick questions",
+    "lede": "Your portfolio is live. Your answers help us decide what to build next.",
+    "q1": "How would you feel if you could no longer use LivePortfolio?",
+    "very": "Very disappointed",
+    "somewhat": "Somewhat disappointed",
+    "not": "Not disappointed",
+    "q2": "What are you using it for?",
+    "use": {
+      "job": "Looking for a job",
+      "clients": "Winning clients",
+      "role": "Growing in my current role",
+      "study": "Study, a scholarship or a visa",
+      "speaking": "Speaking and networking",
+      "other": "Something else"
+    },
+    "byWhen": "By when? (optional)",
+    "byWhenHint": "For example: end of March",
+    "q3": "In one sentence, what would you tell someone who has no portfolio yet? (optional)",
+    "consent": "LivePortfolio may show this sentence on its homepage, with the name and role below.",
+    "name": "Name to show",
+    "role": "Role to show (optional)",
+    "giftNote": "If you did not pay for your plan, the homepage will say \"Received Pro free\" next to your words. Nothing is shown until we have read it.",
+    "submit": "Send answers",
+    "sending": "Sending…",
+    "thanks": "Thank you. Your answers are saved.",
+    "thanksQuote": "Thank you. We will read your sentence before anything is shown.",
+    "later": "Not now"
   },
   "freeSplit": {
     "tabEdit": "Edit",

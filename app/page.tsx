@@ -59,6 +59,9 @@ const speakableJsonLd = {
 }
 
 
+// Approved testimonials (lib/testimonials.ts) are read at most once an hour.
+export const revalidate = 3600
+
 export default async function LandingPage() {
   const testimonials = await approvedTestimonials()
   return (

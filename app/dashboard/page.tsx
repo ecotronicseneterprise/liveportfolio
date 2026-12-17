@@ -26,6 +26,7 @@ import { PROJECT_TEXT_MAX } from '@/lib/blocks/adapt'
 import FreePreview from '@/components/dashboard/FreePreview'
 import ProOverview from '@/components/dashboard/ProOverview'
 import ShareLinks from '@/components/ShareLinks'
+import FeedbackCard from '@/components/dashboard/FeedbackCard'
 import AssistantCard from '@/components/dashboard/AssistantCard'
 import { powerBiEmbedUrl } from '@/lib/connectors/safe-url'
 import TemplateCarousel from '@/components/dashboard/TemplateCarousel'
@@ -1279,6 +1280,9 @@ export default function DashboardPage() {
 
         {/* Free cohort access (bootcamp / university link): the countdown. Renders nothing for everyone else. */}
         {accessToken && <CohortBanner token={accessToken} onKeep={() => { setUpgradeProOnly(false); setShowUpgradeModal(true) }} />}
+
+        {/* Live portfolios: three quick questions, asked once (P5 #19). Renders nothing once answered or snoozed. */}
+        {accessToken && isPublished && <FeedbackCard token={accessToken} name={portfolio.content?.name} role={portfolio.content?.role} />}
 
         {/* Tabs — active: blue underline + blue text — desktop only */}
         <div className="hidden md:flex mb-6 bg-white border border-gray-100 rounded-xl overflow-hidden w-fit">

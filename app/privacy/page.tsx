@@ -63,6 +63,7 @@ export default function PrivacyPage() {
               <li><strong>Visits to your published portfolio:</strong> when someone opens a published portfolio we record the time, the page they came from, their country and, where it can be worked out, the organisation their network belongs to. The visitor&apos;s IP address is sent to IPinfo (see section 5) to look this up, and is stored only as a short hash, never as the address itself. These figures are shown to the portfolio owner on a paid plan.</li>
               <li><strong>Payment records:</strong> transaction reference, plan and amount. Card numbers are handled entirely by Paystack and never reach us.</li>
               <li><strong>Product steps:</strong> we record which steps your account completes (for example: account created, CV uploaded, portfolio generated, edited, plan page seen, payment started or completed), with the time and a few labels such as the plan chosen. We never store your CV or portfolio text with these records, and they are kept on our own database, not shared with an analytics company. We use them only to see where people get stuck and improve the product; they are deleted with your account.</li>
+              <li><strong>Feedback answers:</strong> if you answer the short questions shown after your portfolio goes live, we keep your answers (how you would feel without LivePortfolio, what you use it for, and an optional date). If you also write a sentence and tick the box allowing it, we may show that sentence on our homepage with the name and role you chose, after we have read it; if you did not pay for your plan, we say so next to it. Ask us at any time and we will take it down. Answers are deleted with your account.</li>
               <li><strong>Technical logs:</strong> our hosting provider (Vercel) keeps standard request logs, including IP addresses, for security and operation.</li>
             </ul>
           </section>
@@ -76,6 +77,7 @@ export default function PrivacyPage() {
               <li>To send transactional emails (portfolio live confirmation, password reset)</li>
               <li>To show you who has viewed your portfolio, where your plan includes it</li>
               <li>To see which steps people complete and where they get stuck, so we can improve the product (product steps, above)</li>
+              <li>To learn what people use LivePortfolio for and, with your permission, to show your sentence on our homepage (feedback answers, above)</li>
               <li>If you accept analytics cookies: to count visits to liveportfolio.site and improve it</li>
             </ul>
             <p className="mt-3">We do not use your data for advertising or profiling.</p>

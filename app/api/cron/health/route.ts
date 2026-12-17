@@ -4,6 +4,8 @@ import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendEmail } from '@/lib/email'
 import { exclusionNote, isLive, loadPopulation, since } from '@/lib/metrics/population'
 import { funnel, liveSplit, type EventRow } from '@/lib/metrics/funnel'
+import { surveySummary, type SurveyRow } from '@/lib/metrics/survey'
+import { decisionUrl } from '@/lib/testimonial-links'
 
 export const dynamic = 'force-dynamic'
 
@@ -111,6 +113,23 @@ export async function GET(req: NextRequest) {
   const funnelHtml = funnelRows
     ? funnelRows.map((r, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#ffffff'}"><td style="padding:7px 12px;font-size:12px;color:#374151">${r.label}</td><td style="padding:7px 12px;font-size:12px;color:#111827;text-align:right;font-weight:700">${fmt(r.day)}</td><td style="padding:7px 12px;font-size:12px;color:#111827;text-align:right;font-weight:700">${fmt(r.week)}</td></tr>`).join('')
     : '<tr><td colspan="3" style="padding:7px 12px;font-size:12px;color:#9ca3af">Not recorded yet: run supabase/manual/20261217100000_product_events.sql</td></tr>'
+
+  // Post-publish questions (P5 #19) and the public sentences waiting for approval (P5 #23). The links are signed with CRON_SECRET.
+  const cronSecret = process.env.CRON_SECRET || ''
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+  const fb = await db.from('feedback_responses').select('id, user_id, disappointed, use_case, by_when, quote, consent, display_name, display_role, gift, status').limit(5000)
+  const survey = fb.error ? null : surveySummary((fb.data ?? []) as SurveyRow[], pop.excludedUserIds)
+  const surveyHtml = !survey
+    ? '<div style="font-size:12px;color:#9ca3af;margin-bottom:20px">Not collected yet: run supabase/manual/20261218100000_feedback_responses.sql</div>'
+    : `<div style="font-size:12px;color:#374151;margin-bottom:8px">${fmt(survey.answers)} answers${survey.veryShare === null ? '' : ` &middot; <strong>${survey.veryShare}%</strong> would be very disappointed without it`}</div>` +
+      `<table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:12px;border:1px solid #e5e7eb;border-radius:8px">` +
+      survey.byUse.map((u, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#ffffff'}"><td style="padding:7px 12px;font-size:12px;color:#374151">${u.label}</td><td style="padding:7px 12px;font-size:12px;color:#111827;text-align:right;font-weight:700">${fmt(u.answers)}</td><td style="padding:7px 12px;font-size:12px;color:#6b7280;text-align:right">${fmt(u.very)} very</td></tr>`).join('') +
+      `</table>` +
+      (survey.pending.length && cronSecret
+        ? `<div style="font-size:12px;font-weight:700;color:#111827;margin-bottom:6px">Waiting for your approval (${survey.pending.length})</div>` +
+          survey.pending.slice(0, 10).map((q) => `<div style="font-size:12px;color:#374151;border-left:3px solid #0A66C2;padding:4px 10px;margin-bottom:10px">&ldquo;${esc(q.quote ?? '')}&rdquo;<br><span style="color:#6b7280">${esc([q.display_name, q.display_role].filter(Boolean).join(', '))}${q.gift ? ' &middot; Received Pro free' : ''}</span><br><a href="${decisionUrl(APP_URL, cronSecret, q.id, 'approve')}" style="color:#0A66C2">Approve</a> &middot; <a href="${decisionUrl(APP_URL, cronSecret, q.id, 'reject')}" style="color:#b91c1c">Reject</a></div>`).join('')
+        : '<div style="font-size:12px;color:#6b7280">No sentences waiting for approval.</div>') +
+      '<div style="margin-bottom:20px"></div>'
 
   // Portfolio stats
   const avgHealth = portfolioList.length
@@ -256,6 +275,10 @@ export async function GET(req: NextRequest) {
       </tr>
       ${funnelHtml}
     </table>
+
+    <!-- Post-publish questions -->
+    <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px">After publishing: what people use it for</div>
+    ${surveyHtml}
 
     <!-- Subscriptions -->
     <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px">Subscriptions</div>

@@ -2,7 +2,7 @@
 // No invented quotes, ever. With nothing approved the section renders nothing at all, so the page never shows an empty slot.
 import { t } from '@/lib/onboarding/t'
 
-export type Testimonial = { id: string; quote: string; name: string; role?: string | null }
+export type Testimonial = { id: string; quote: string; name: string; role?: string | null; gift?: boolean }
 
 export default function Testimonials({ items }: { items: Testimonial[] }) {
   if (!items.length) return null
@@ -18,6 +18,7 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
                 <figcaption className="mt-4 text-sm text-gray-700">
                   <span className="font-semibold text-gray-900">{q.name}</span>
                   {q.role ? <>, {q.role}</> : null}
+                  {q.gift ? <span className="block text-xs text-gray-600 mt-1">{t('landing.testimonialGift')}</span> : null}
                 </figcaption>
               </figure>
             </li>
