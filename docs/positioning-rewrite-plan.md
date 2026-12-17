@@ -98,7 +98,7 @@ One list still feeds both the page and the FAQPage JSON-LD.
 
 ### 8. E-mails
 `lib/email.ts` (3 "for tech" hits, 1 "in minutes" hit), `lib/email-drip.ts`, the welcome e-mail and the cohort e-mails: subject lines and openings aligned with the new positioning, and no job-only framing.
-Out of scope: the 30-day renewal e-mail that wrongly says "renews automatically" is a billing fix (part 2.6 of the payment plan) and stays separate, unless you want it in this batch.
+The 30-day renewal e-mail: checked in this batch. Its copy had already been corrected (it says the plan ends and does not renew automatically); a test now pins it (`tests/renewal-email.test.ts`).
 
 ### 9. Docs
 README intro, the summary paragraph in `docs/LIVE-STATUS.md`, and the CLAUDE.md lines below (only with your OK):
