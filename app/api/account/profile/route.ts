@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic'
 //   plan       → always 'unpublished' (paid plans are set only by the Paystack webhook / invite / bootcamp routes)
 //   slug       → validated (format, reserved words, uniqueness)
 //   referral   → accepted only if it is a known partner key
-// The body is { slug, referral_code? }; any other field (plan, published_at, custom_domain, …) is ignored.
+// The body is { slug, referral_code?, entry_src? } (entry_src: which of our own links brought the sign-up, e.g. 'hero'); any other field (plan, published_at, custom_domain, …) is ignored.
 
 // Best-effort in-process limiter (resets on restart). The real guards are the verified token and the unique slug.
 const hits = new Map<string, { n: number; resetAt: number }>()
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
   if (limited(user.id)) return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
 
-  let body: { slug?: unknown; referral_code?: unknown }
+  let body: { slug?: unknown; referral_code?: unknown; entry_src?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -85,6 +85,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'server_error' }, { status: 500 })
   }
 
-  await logEvent('account_created', user.id, { source: referral ? 'referral' : 'direct' })
+  const entry = typeof body.entry_src === 'string' && /^[a-z][a-z_]{1,19}$/.test(body.entry_src) ? body.entry_src : null
+  await logEvent('account_created', user.id, { source: referral ? 'referral' : entry ?? 'direct' })
   return NextResponse.json({ slug: shape.slug, created: true, referral_applied: !!referral }, { status: 201 })
 }

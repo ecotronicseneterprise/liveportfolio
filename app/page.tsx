@@ -1,11 +1,14 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
-import { BILLING_COPY } from '@/lib/billing/copy'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import LandingNav from '@/components/LandingNav'
 
 export const metadata: Metadata = {
+  title: { absolute: META_TITLE },
+  description: META_DESCRIPTION,
+  openGraph: { title: META_TITLE, description: META_DESCRIPTION, url: SITE_URL },
+  twitter: { title: META_TITLE, description: META_DESCRIPTION },
   alternates: {
     canonical: 'https://liveportfolio.site',
   },
@@ -21,6 +24,9 @@ import { approvedTestimonials } from '@/lib/testimonials'
 import { studioFonts as landingFonts } from '@/components/blocks/looks/fonts-studio'
 import { t } from '@/lib/onboarding/t'
 import { FAQ, faqJsonLd } from '@/components/landing/faq'
+import Steps from '@/components/landing/Steps'
+import { withSrc } from '@/lib/copy/links'
+import { AUDIENCE, CTA, CTA_NOTE, FINAL_BODY, FINAL_NOTE, FINAL_TITLE, LONG_DESCRIPTION, META_DESCRIPTION, META_TITLE, SITE_URL, TAGLINE, VALUE } from '@/lib/copy/positioning'
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -29,10 +35,10 @@ const jsonLd = {
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   url: 'https://liveportfolio.site',
-  description: 'Upload your CV or answer a few questions and get a live portfolio website. Build and preview free; pay only to publish.',
+  description: LONG_DESCRIPTION,
   audience: {
     '@type': 'Audience',
-    audienceType: 'Professionals in any field: employees, job seekers, freelancers and consultants, students and graduates, career switchers',
+    audienceType: AUDIENCE,
   },
 }
 
@@ -41,6 +47,7 @@ const organizationJsonLd = {
   '@type': 'Organization',
   name: 'LivePortfolio',
   url: 'https://liveportfolio.site',
+  description: META_DESCRIPTION,
   logo: {
     '@type': 'ImageObject',
     url: 'https://liveportfolio.site/logo-1024.png',
@@ -90,71 +97,34 @@ export default async function LandingPage() {
       <section className="w-full border-b border-gray-100">
         <div className="w-full px-6 sm:px-10 lg:px-16 pt-8 sm:pt-14 lg:pt-20 pb-12 lg:pb-20 hero-grid">
           <div className="flex flex-col">
-            <h1 className="hero-h1">{t('landing.h1')}</h1>
-            <p className="hero-body">{t('landing.heroBody')}</p>
-            <p className="speakable hero-lead">{t('landing.speakable')}</p>
-            <p className="hero-aud">{t('landing.heroAudience')}</p>
+            <h1 className="hero-h1">{TAGLINE}</h1>
+            <p className="speakable hero-body">{VALUE}</p>
             <div>
-              <Link href={CREATE_HREF} className="hero-cta">{t('landing.cta')}</Link>
+              <Link href={withSrc(CREATE_HREF, 'hero')} className="hero-cta">{CTA}</Link>
             </div>
-            <p className="hero-note">{t('landing.ctaNote')}</p>
+            <p className="hero-note">{CTA_NOTE}</p>
           </div>
           <HeroSpecimen />
         </div>
       </section>
 
-      {/* ── Who it's for: five uses, the evidence only with the job one ── */}
+      {/* ── One page, many reasons: four uses, the evidence only with the job one ── */}
       <UseCases />
 
-      {/* ── How it works ── */}
-      <section className="w-full border-b border-gray-100">
-        <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#0A0A0A] mb-8 leading-tight">{t('landing.howTitle')}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 border border-gray-200 rounded-2xl overflow-hidden">
-            {[
-              {
-                step: '01',
-                title: 'Tell us about your work',
-                desc: 'Add your experience, projects, and bio. Upload your CV to auto-fill. Takes about 3 minutes.',
-              },
-              {
-                step: '02',
-                title: 'We tell your story',
-                desc: 'We turn your experience into a finished portfolio draft. Writing about yourself is usually the hardest part; you start from a draft instead of a blank page.',
-              },
-              {
-                step: '03',
-                title: 'Publish and share',
-                desc: 'Get a live portfolio link for your CV, LinkedIn, proposals, applications and email signature. Update it anytime, and your changes go live straight away.',
-              },
-            ].map((item, i) => (
-              <div
-                key={item.step}
-                className={`p-8 sm:p-10 bg-white${i < 2 ? ' border-b sm:border-b-0 sm:border-r border-gray-200' : ''}`}
-              >
-                <div className="text-sm font-bold text-[#084D9A] mb-4" aria-hidden="true">{item.step}</div>
-                <h3 className="text-lg font-bold text-gray-900 mb-3">{item.title}</h3>
-                <p className="text-base text-gray-500 leading-[1.7]">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-          <p className="text-sm text-gray-600 mt-6">
-            Not sure <Link href="/what-is-a-portfolio" className="text-[#0A66C2] underline underline-offset-2 hover:text-[#084D9A]">what a portfolio is</Link> and whether you need one? We explain it here.
-          </p>
-        </div>
-      </section>
+      {/* ── How it works: three steps ── */}
+      <Steps />
 
-      {/* ── What it does after you share it ── */}
+      {/* ── Your work changes: keeping it current, what it does after you share it ── */}
       <Features />
+
+      {/* ── Testimonials beside it: consented and approved only; renders nothing when there are none ── */}
+      <Testimonials items={testimonials} />
 
       {/* ── The three looks ── */}
       <LooksSection />
 
       {/* ── Pricing ── */}
       <PricingSection />
-
-      {/* ── Testimonials: consented and approved only; renders nothing when there are none ── */}
-      <Testimonials items={testimonials} />
 
       {/* ── FAQ ── */}
       <section className="w-full border-b border-gray-100">
@@ -207,33 +177,26 @@ export default async function LandingPage() {
       <section className="w-full">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-16 sm:py-24 lg:text-center lg:flex lg:flex-col lg:items-center">
           <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-[#0A0A0A] leading-tight mb-4">
-            Your work is already valuable.<br />It just needs to be seen.
+            {FINAL_TITLE}
           </h2>
           <p className="text-lg sm:text-xl font-medium text-gray-600 mb-8">
-            Build your professional portfolio today and give recruiters, clients, and collaborators a reason to remember you.
+            {FINAL_BODY}
           </p>
           <Link
-            href={CREATE_HREF}
+            href={withSrc(CREATE_HREF, 'final')}
             className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors"
           >
-            Build My Portfolio →
+            {CTA}
           </Link>
-          <p className="text-sm text-gray-500 mt-4">{BILLING_COPY.landingNote}</p>
+          <p className="text-sm text-gray-600 mt-4">{FINAL_NOTE}</p>
         </div>
       </section>
 
       {/* ── SEO prose — crawlable, not visually prominent ── */}
       <section className="w-full border-t border-gray-50 bg-white">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-12 lg:text-center lg:flex lg:flex-col lg:items-center">
-          <h2 className="text-sm font-semibold text-gray-600 mb-4">A portfolio website for professionals in any field</h2>
-          <p className="text-sm text-gray-600 leading-relaxed max-w-[34rem]">
-            LivePortfolio helps anyone build a professional portfolio website. No design or coding skills needed.
-            Upload your CV or answer a few questions, and we tell your story. Transforming your raw experience into polished, professional copy.
-            Share your portfolio link on LinkedIn, via WhatsApp, in job applications, or anywhere you want to be found.
-            On Pro, see which countries your visitors come from and what brought them there.
-            Whether you are looking for work, winning clients, growing in your current role or applying to study, your online presence starts here.
-            Free to preview. No credit card needed.
-          </p>
+          <h2 className="text-sm font-semibold text-gray-600 mb-4">What LivePortfolio is</h2>
+          <p className="text-sm text-gray-600 leading-relaxed max-w-[34rem]">{LONG_DESCRIPTION}</p>
         </div>
       </section>
 

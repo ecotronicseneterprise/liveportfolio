@@ -193,7 +193,7 @@ describe('attribution carried over from the old wizard', () => {
     expect(readAttribution(s, NOW + 2000)).toMatchObject({ referral: 'esther', bootcamp: { code: 'one' } })
     captureAttribution('?ref=pelumi&bootcamp=two', s, NOW + 91 * 86400000)
     expect(readAttribution(s, NOW + 91 * 86400000 + 1)).toMatchObject({ referral: 'pelumi', bootcamp: { code: 'two' } })
-    expect(readAttribution(s, NOW + 400 * 86400000)).toEqual({ referral: null, invite: null, bootcamp: null })
+    expect(readAttribution(s, NOW + 400 * 86400000)).toEqual({ referral: null, invite: null, bootcamp: null, src: null })
   })
   it('hostile values from a URL are never stored', () => {
     const s = memory()
@@ -292,5 +292,18 @@ describe('support contact', () => {
     expect(c).toMatch(/aria-label="Chat with us on WhatsApp"/)
     expect(c).toMatch(/mailto:/)
     expect(c.replace(/\/\/.*$/gm, '')).not.toMatch(/position|fixed|innerWidth|animate|animation|'use client'/)
+  })
+})
+
+describe('?src= on our own sign-up links', () => {
+  it('is captured once (first touch wins) and only in a safe shape', async () => {
+    const { captureAttribution: cap, readAttribution: read } = await import('../lib/onboarding/attribution')
+    const m = new Map<string, string>()
+    const st = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }
+    cap('?src=Hero', st, 1000)
+    cap('?src=final', st, 2000)
+    expect(read(st, 3000).src).toBe('hero')
+    m.clear(); cap('?src=%3Cscript%3E', st, 1000)
+    expect(read(st, 2000).src).toBeNull()
   })
 })

@@ -4,11 +4,14 @@
 //   referral  → sent to POST /api/account/profile as referral_code (the server accepts only known partner keys)
 //   invite    → POST /api/admin/invite/consume
 //   bootcamp  → POST /api/bootcamp/redeem
+//   src       → which link on our own site brought the sign-up (?src=hero|steps|final|pricing|…), sent with the profile so
+//               account_created records it in props.source (first touch wins, one day)
 // Everything is validated before it is stored, because it comes straight from a URL.
 
 import type { KeyValueStore } from './draft'
 
-export const KEYS = { referral: 'lp_referral', invite: 'lp_invite', bootcamp: 'lp_bootcamp' } as const
+export const KEYS = { referral: 'lp_referral', invite: 'lp_invite', bootcamp: 'lp_bootcamp', src: 'lp_src' } as const
+export const SRC_RE = /^[a-z][a-z_]{1,19}$/
 const DAY = 24 * 60 * 60 * 1000
 const CODE_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/
 const TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/
@@ -46,6 +49,11 @@ export function captureAttribution(search: string, storage: KeyValueStore | null
       storage.setItem(KEYS.invite, JSON.stringify({ token: invite, free_pro: q.get('free') === 'true', expires: now + DAY }))
     }
 
+    const src = (q.get('src') ?? '').trim().toLowerCase()
+    if (SRC_RE.test(src) && !live(readJson(storage, KEYS.src), now)) {
+      storage.setItem(KEYS.src, JSON.stringify({ src, expires: now + DAY }))
+    }
+
     const code = (q.get('bootcamp') ?? '').trim().toLowerCase()
     if (CODE_RE.test(code) && !live(readJson(storage, KEYS.bootcamp), now)) {
       // ONE day, like an invite: the bootcamp perk belongs to someone who came through the bootcamp link, not to a browser that
@@ -66,16 +74,19 @@ export interface Attribution {
   referral: string | null
   invite: { token: string; freePro: boolean } | null
   bootcamp: { code: string; name: string } | null
+  src: string | null
 }
 
 export function readAttribution(storage: KeyValueStore | null, now = Date.now()): Attribution {
   const r = readJson(storage, KEYS.referral)
   const i = readJson(storage, KEYS.invite)
   const b = readJson(storage, KEYS.bootcamp)
+  const s = readJson(storage, KEYS.src)
   return {
     referral: live(r, now) && typeof r!.partner === 'string' && CODE_RE.test(r!.partner) ? (r!.partner as string) : null,
     invite: live(i, now) && typeof i!.token === 'string' && TOKEN_RE.test(i!.token) ? { token: i!.token as string, freePro: i!.free_pro === true } : null,
     bootcamp: live(b, now) && typeof b!.code === 'string' && CODE_RE.test(b!.code) ? { code: b!.code as string, name: typeof b!.name === 'string' ? (b!.name as string) : (b!.code as string) } : null,
+    src: live(s, now) && typeof s!.src === 'string' && SRC_RE.test(s!.src) ? (s!.src as string) : null,
   }
 }
 
@@ -110,7 +121,7 @@ export async function applyAfterProfile(
       storage?.removeItem(KEYS.bootcamp)
     }
   } catch { /* see above */ }
-  try { storage?.removeItem(KEYS.referral) } catch { /* attribution now lives in the database */ }
+  try { storage?.removeItem(KEYS.referral); storage?.removeItem(KEYS.src) } catch { /* attribution now lives in the database */ }
   if (inviteUpgraded) { try { session?.setItem(INVITED_FLAG, '1') } catch { /* ignore */ } }
   return { inviteUpgraded }
 }

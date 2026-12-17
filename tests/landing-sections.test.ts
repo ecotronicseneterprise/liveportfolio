@@ -10,42 +10,51 @@ import Testimonials from '../components/landing/Testimonials'
 import PricingSection from '../components/PricingSection'
 import { approvedTestimonials } from '../lib/testimonials'
 import { t } from '../lib/onboarding/t'
+import * as P from '../lib/copy/positioning'
 
 const page = readFileSync(join(__dirname, '..', 'app/page.tsx'), 'utf8')
 
 describe('hero', () => {
-  it('uses headline B and says build and preview free, pay only to publish', () => {
-    expect(t('landing.h1')).toBe('Everything you’ve done, in one link.')
-    expect(t('landing.heroBody')).toMatch(/next job, client, promotion or application/)
-    expect(t('landing.speakable')).toBe('Build and preview free. Pay only when you publish.')
-    expect(page).toContain("t('landing.h1')")
-    expect(page).toContain("t('landing.speakable')")
+  it('leads with the one-link moment and the differentiator, from the positioning file', () => {
+    expect(P.TAGLINE).toBe('When someone asks what you do, send them one link.')
+    expect(page).toContain('<h1 className="hero-h1">{TAGLINE}</h1>')
+    expect(page).toContain('{VALUE}')
+    expect(page).toContain("withSrc(CREATE_HREF, 'hero')")
+    expect(P.CTA_NOTE).toBe('Free to build and preview. No credit card needed. Pay only when you publish.')
+  })
+  it('has no long list of professions under the headline', () => {
+    expect(page).not.toContain('heroAudience')
   })
 })
 
-describe('who it is for', () => {
+describe('one page, many reasons to share it', () => {
   const html = renderToStaticMarkup(createElement(UseCases))
-  it('shows five uses, and a job search is only one of them', () => {
-    expect(USE_CASES).toHaveLength(5)
-    for (const id of USE_CASES) expect(html).toContain(t(`landing.use.${id}.title`))
+  it('shows four uses, and a job search is only one of them', () => {
+    expect(USE_CASES).toHaveLength(4)
+    for (const u of USE_CASES) { expect(html).toContain(u.title.replace(/'/g, '&#x27;')); expect(html).toContain(u.body.replace(/'/g, '&#x27;')) }
+    expect(html).toContain(P.USE_CASES_TITLE)
   })
   it('shows the Canva statistic once, with its source linked', () => {
     expect(html.split('72% of hiring managers').length - 1).toBe(1)
     expect(html).toContain(`href="${CANVA_SOURCE}"`)
   })
-  it('comes straight after the hero', () => {
+  it('comes straight after the hero, then the steps, then keeping it current', () => {
     expect(page.indexOf('<UseCases />')).toBeGreaterThan(page.indexOf('<HeroSpecimen />'))
-    expect(page.indexOf('<UseCases />')).toBeLessThan(page.indexOf("t('landing.howTitle')"))
+    expect(page.indexOf('<UseCases />')).toBeLessThan(page.indexOf('<Steps />'))
+    expect(page.indexOf('<Steps />')).toBeLessThan(page.indexOf('<Features />'))
+    expect(page.indexOf('<Features />')).toBeLessThan(page.indexOf('<Testimonials'))
   })
   it('the page no longer speaks only to job seekers or tech professionals', () => {
     expect(page).not.toMatch(/purpose-built for (tech professionals|job seekers)|Nigerian job seekers|which is better for job seekers/i)
   })
 })
 
-describe('features', () => {
+describe('your work changes', () => {
   const html = renderToStaticMarkup(createElement(Features))
-  it('has the three sections and labels the Pro ones', () => {
-    for (const id of ['looking', 'improve', 'chat']) expect(html).toContain(t(`landing.feat.${id}.title`))
+  it('says the link stays the same, labels the Pro parts, and links to the assistant section', () => {
+    expect(html).toContain(P.UPDATE_TITLE)
+    expect(html).toContain(P.UPDATE_LINK.replace(/'/g, '&#x27;'))
+    for (const id of ['looking', 'improve']) expect(html).toContain(t(`landing.feat.${id}.title`).replace(/'/g, '&#x27;').replace(/’/g, '’'))
     expect(html.split(`>${t('landing.proBadge')}<`).length - 1).toBe(2)
     expect(html).toContain('href="#assistant"')
   })

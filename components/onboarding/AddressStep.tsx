@@ -61,9 +61,10 @@ export default function AddressStep() {
       const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
       const hasProfile = !!flow.server?.profile
       const store = browserStorage()
-      const referral = hasProfile ? null : readAttribution(store).referral
+      const attribution = hasProfile ? null : readAttribution(store)
+      const referral = attribution?.referral ?? null
       const res = await fetch(hasProfile ? '/api/account/slug' : '/api/account/profile', {
-        method: 'POST', headers, body: JSON.stringify({ slug, ...(referral ? { referral_code: referral } : {}) }),
+        method: 'POST', headers, body: JSON.stringify({ slug, ...(referral ? { referral_code: referral } : {}), ...(attribution?.src ? { entry_src: attribution.src } : {}) }),
       })
       const j = await res.json().catch(() => ({}))
       if (res.ok) {
