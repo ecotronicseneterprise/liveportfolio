@@ -33,7 +33,7 @@ export default function PricingSection() {
       <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
         <h2 className="text-3xl sm:text-4xl font-bold text-[#0A0A0A] mb-3 leading-tight">Simple, honest pricing.</h2>
         <p className="text-gray-500 text-lg leading-relaxed mb-10">
-          Build and preview free. Pay once for 12 months to publish, track, and grow.
+          Build and preview free. Pay only when you publish: one payment for 12 months.
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">

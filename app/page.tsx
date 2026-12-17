@@ -16,6 +16,10 @@ import ContactLinks from '@/components/ContactLinks'
 import PricingSection from '@/components/PricingSection'
 import HeroSpecimen from '@/components/landing/HeroSpecimen'
 import LooksSection from '@/components/landing/LooksSection'
+import UseCases from '@/components/landing/UseCases'
+import Features from '@/components/landing/Features'
+import Testimonials from '@/components/landing/Testimonials'
+import { approvedTestimonials } from '@/lib/testimonials'
 import { studioFonts as landingFonts } from '@/components/blocks/looks/fonts-studio'
 import { t } from '@/lib/onboarding/t'
 
@@ -209,7 +213,8 @@ const FAQ_ITEMS: { q: string; a: ReactNode }[] = [
   },
 ]
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const testimonials = await approvedTestimonials()
   return (
     <div className={`lpl ${landingFonts} min-h-screen bg-white text-[#0A0A0A] overflow-x-hidden`}>
       <script
@@ -249,8 +254,11 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── Who it's for: five uses, the evidence only with the job one ── */}
+      <UseCases />
+
       {/* ── How it works ── */}
-      <section className="w-full bg-gray-50 border-b border-gray-100">
+      <section className="w-full border-b border-gray-100">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
           <h2 className="text-3xl sm:text-4xl font-bold text-[#0A0A0A] mb-8 leading-tight">{t('landing.howTitle')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-0 border border-gray-200 rounded-2xl overflow-hidden">
@@ -263,12 +271,12 @@ export default function LandingPage() {
               {
                 step: '02',
                 title: 'We tell your story',
-                desc: 'We transform your experience into a professional portfolio. This is the part most people spend weeks on. You skip it entirely.',
+                desc: 'We turn your experience into a finished portfolio draft. Writing about yourself is usually the hardest part; you start from a draft instead of a blank page.',
               },
               {
                 step: '03',
                 title: 'Publish and share',
-                desc: 'Get a live portfolio you can add to your CV, LinkedIn, job applications, and email signature. Update it anytime, and your changes go live instantly.',
+                desc: 'Get a live portfolio link for your CV, LinkedIn, proposals, applications and email signature. Update it anytime, and your changes go live straight away.',
               },
             ].map((item, i) => (
               <div
@@ -287,11 +295,17 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ── What it does after you share it ── */}
+      <Features />
+
       {/* ── The three looks ── */}
       <LooksSection />
 
       {/* ── Pricing ── */}
       <PricingSection />
+
+      {/* ── Testimonials: consented and approved only; renders nothing when there are none ── */}
+      <Testimonials items={testimonials} />
 
       {/* ── FAQ ── */}
       <section className="w-full border-b border-gray-100">
