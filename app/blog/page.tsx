@@ -1,13 +1,15 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
+import { CTA, FINAL_TITLE } from '@/lib/copy/positioning'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
 export const metadata: Metadata = {
-  title: 'Blog — LivePortfolio',
-  description: 'Guides on building a tech portfolio, landing remote jobs, and standing out to global recruiters. Practical advice for developers and job seekers.',
+  title: 'Blog: guides to showing what you do | LivePortfolio',
+  description: 'Practical guides on portfolios: what to include, how to show your work, and how to use one for a job, clients, a promotion or an application.',
   openGraph: {
-    title: 'Blog — LivePortfolio',
-    description: 'Guides on building a tech portfolio and standing out to global recruiters.',
+    title: 'Blog: guides to showing what you do | LivePortfolio',
+    description: 'Practical guides on portfolios: what to include and how to show your work.',
     url: 'https://liveportfolio.site/blog',
     siteName: 'LivePortfolio',
   },
@@ -16,8 +18,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Blog — LivePortfolio',
-    description: 'Guides on building a tech portfolio and standing out to global recruiters.',
+    title: 'Blog: guides to showing what you do | LivePortfolio',
+    description: 'Practical guides on portfolios: what to include and how to show your work.',
   },
 }
 
@@ -77,10 +79,10 @@ export default function BlogIndex() {
             The liveportfolio.site blog
           </p>
           <h1 className="text-3xl sm:text-4xl font-bold text-[#0A0A0A] mb-4 leading-tight">
-            Guides for landing your next tech role
+            Guides for showing what you do
           </h1>
           <p className="text-gray-600 text-lg max-w-xl mx-auto">
-            Practical, honest articles for developers, designers, and analysts who want to get hired faster.
+            Practical, honest articles on portfolios, CVs and sharing your work, whether you want a new job, new clients or a promotion.
           </p>
         </div>
       </section>
@@ -112,12 +114,12 @@ export default function BlogIndex() {
         </div>
 
         <div className="mt-12 text-center">
-          <p className="text-sm text-gray-500 mb-4">Ready to build your portfolio?</p>
+          <p className="text-base text-gray-700 mb-4">{FINAL_TITLE}</p>
           <Link
-            href={CREATE_HREF}
+            href={withSrc(CREATE_HREF, 'blog')}
             className="inline-flex items-center gap-2 px-6 py-3 bg-[#0A66C2] text-white text-sm font-bold rounded-full hover:bg-[#084D9A] transition-colors"
           >
-            Create my portfolio →
+            {CTA}
           </Link>
         </div>
       </section>

@@ -28,7 +28,7 @@ function Features({ plan, tick }: { plan: 'free' | 'basic' | 'pro'; tick: string
   )
 }
 
-export default function PricingSection({ asPage = false }: { asPage?: boolean } = {}) {
+export default function PricingSection({ asPage = false }: { asPage?: boolean }) {
   const soon = comingSoon()
   const src = asPage ? 'pricing_page' : 'pricing'
   const Heading = asPage ? 'h1' : 'h2'

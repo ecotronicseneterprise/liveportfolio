@@ -2,40 +2,41 @@ import type { Metadata } from 'next'
 import './globals.css'
 import TrackingScripts from '@/components/TrackingScripts'
 import ConsentBanner from '@/components/ConsentBanner'
+import { BRAND, META_DESCRIPTION, META_TITLE, SITE_URL } from '@/lib/copy/positioning'
 
 export const metadata: Metadata = {
-  title: 'LivePortfolio — Build a professional portfolio in minutes',
-  description: 'Upload your CV or answer a few questions and get a live portfolio website, for your next job, client, promotion or application. Build and preview free; pay only to publish.',
+  // The words come from lib/copy/positioning.ts, so every page that does not set its own says the same thing.
+  title: META_TITLE,
+  description: META_DESCRIPTION,
   keywords: [
     'portfolio website',
     'professional portfolio',
     'online portfolio',
-    'portfolio builder',
-    'developer portfolio',
-    'data scientist portfolio',
-    'product manager portfolio',
     'CV to portfolio website',
-    'portfolio for professionals',
+    'personal website',
     'portfolio for freelancers',
-    'portfolio for job seekers',
+    'portfolio for consultants',
+    'portfolio for graduates',
+    'portfolio for creatives',
+    'portfolio for professionals',
     'Nigeria portfolio website',
   ],
-  metadataBase: new URL('https://liveportfolio.site'),
+  metadataBase: new URL(SITE_URL),
   // the share image comes from app/opengraph-image.tsx and app/twitter-image.tsx (the real logo)
   icons: {
     icon: '/logo.svg',
   },
   openGraph: {
-    title: 'LivePortfolio — Build a professional portfolio in minutes',
-    description: 'Upload your CV or answer a few questions and get a live portfolio website, for your next job, client, promotion or application. Build and preview free; pay only to publish.',
-    url: 'https://liveportfolio.site',
-    siteName: 'LivePortfolio',
+    title: META_TITLE,
+    description: META_DESCRIPTION,
+    url: SITE_URL,
+    siteName: BRAND,
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LivePortfolio — Everything you have done, in one link',
-    description: 'Upload your CV or answer a few questions and get a live portfolio website. Build and preview free; pay only to publish.',
+    title: META_TITLE,
+    description: META_DESCRIPTION,
   },
 }
 

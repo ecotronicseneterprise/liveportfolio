@@ -1,4 +1,5 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
 import Link from 'next/link'
 import SansScope from '@/components/landing/SansScope'
@@ -17,10 +18,10 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
               Blog
             </Link>
             <Link
-              href={CREATE_HREF}
-              className="px-4 py-2 bg-[#0A66C2] text-white text-sm font-semibold rounded-full hover:bg-[#084D9A] transition-colors"
+              href={withSrc(CREATE_HREF, 'blog_nav')}
+              className="px-4 py-2 bg-[#0A66C2] text-white text-sm font-semibold rounded-full hover:bg-[#084D9A] transition-colors whitespace-nowrap"
             >
-              Create My Portfolio
+              Create free portfolio
             </Link>
           </div>
         </div>

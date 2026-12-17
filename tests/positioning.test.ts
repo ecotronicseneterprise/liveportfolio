@@ -1,5 +1,7 @@
 // The positioning lives in one file (lib/copy/positioning.ts). These tests keep it short enough for search results and make sure
 // the surfaces that state it read it from there instead of typing their own version.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import * as P from '../lib/copy/positioning'
 import { shareLinks } from '../lib/share'
@@ -24,5 +26,25 @@ describe('positioning source of truth', () => {
   it('the share line echoes the headline', () => {
     expect(P.SHARE_LINE).toBe("Here's what I do, in one link:")
     expect(decodeURIComponent(shareLinks('https://x.site').find((l) => l.channel === 'whatsapp')!.href)).toContain(P.SHARE_LINE)
+  })
+})
+
+describe('every surface reads the positioning', () => {
+  const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8')
+  it('root metadata, homepage and the share images use the source file', () => {
+    expect(read('app/layout.tsx')).toMatch(/title: META_TITLE,[\s\S]*description: META_DESCRIPTION/)
+    expect(read('app/opengraph-image.tsx')).toContain('{TAGLINE}')
+    expect(read('app/twitter-image.tsx')).toContain('TAGLINE')
+  })
+  it('the SEO pages promise no speed we have not measured and never call it an AI portfolio builder', () => {
+    for (const f of ['app/cv-to-portfolio/page.tsx', 'app/portfolio-builder/page.tsx', 'app/free-portfolio-website/page.tsx', 'app/what-is-a-portfolio/page.tsx', 'app/blog/page.tsx']) {
+      const src = read(f)
+      expect(src, f).not.toMatch(/in minutes|in 5 minutes|under 5 minutes|cup of tea|AI Portfolio Builder|tech role|get hired faster/i)
+      expect(src, f).toContain('{CTA}')
+      expect(src, f).toMatch(/withSrc\(CREATE_HREF, '[a-z_]+'\)/)
+    }
+  })
+  it('the blog CTA every article uses carries the value line', () => {
+    expect(read('app/blog/BlogComponents.tsx')).toContain('{VALUE}')
   })
 })

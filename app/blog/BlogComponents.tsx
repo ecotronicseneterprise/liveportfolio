@@ -1,4 +1,6 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
+import { CTA, CTA_NOTE, VALUE } from '@/lib/copy/positioning'
 import Link from 'next/link'
 
 export function PullQuote({ children }: { children: React.ReactNode }) {
@@ -87,14 +89,15 @@ export function CTASection({ headline, sub }: { headline: string; sub: string })
   return (
     <div className="bg-[#E8F0F9] border border-[#0A66C2]/20 rounded-2xl p-8 my-10 text-center">
       <h3 className="text-xl font-bold text-gray-900 mb-2">{headline}</h3>
-      <p className="text-gray-500 text-sm mb-6 max-w-md mx-auto">{sub}</p>
+      <p className="text-gray-600 text-sm mb-3 max-w-md mx-auto">{sub}</p>
+      <p className="text-gray-700 text-sm mb-6 max-w-md mx-auto">{VALUE}</p>
       <Link
-        href={CREATE_HREF}
+        href={withSrc(CREATE_HREF, 'blog_post')}
         className="inline-flex items-center gap-2 px-6 py-3 bg-[#0A66C2] text-white text-sm font-bold rounded-full hover:bg-[#084D9A] transition-colors"
       >
-        Create my portfolio →
+        {CTA}
       </Link>
-      <p className="text-xs text-gray-400 mt-3">Free to build and preview. Pay only to publish.</p>
+      <p className="text-xs text-gray-600 mt-3">{CTA_NOTE}</p>
     </div>
   )
 }

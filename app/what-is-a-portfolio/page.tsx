@@ -1,4 +1,6 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
+import { CTA } from '@/lib/copy/positioning'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -7,11 +9,11 @@ import ContactLinks from '@/components/ContactLinks'
 
 export const metadata: Metadata = {
   title: 'What Is a Portfolio? The Complete Guide for Professionals | LivePortfolio',
-  description: 'A portfolio is a curated collection of your best work that proves your skills to employers. Learn what a professional portfolio needs, what to include, and how to build one in minutes.',
+  description: 'A portfolio shows what you do and what you have achieved. Learn what a professional portfolio needs, what to include, and how to start one from your CV.',
   alternates: { canonical: 'https://liveportfolio.site/what-is-a-portfolio' },
   openGraph: {
     title: 'What Is a Portfolio? The Complete Guide | LivePortfolio',
-    description: 'Learn what a professional portfolio is, what to include, and how to build one in minutes — no design skills needed.',
+    description: 'Learn what a professional portfolio is, what to include, and how to start one from your CV. No design skills needed.',
     url: 'https://liveportfolio.site/what-is-a-portfolio',
     type: 'website',
   },
@@ -303,19 +305,19 @@ export default function WhatIsAPortfolioPage() {
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
           <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-4">How to build a portfolio</h2>
           <div className="max-w-2xl">
-            <p className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">From blank page to live portfolio in 5 minutes</p>
+            <p className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">From your CV to a portfolio you can share</p>
             <p className="text-base text-gray-500 leading-[1.8] mb-4">
               Building a portfolio used to mean hiring a web developer, paying for hosting, or spending a weekend fighting with website builders. That has changed.
             </p>
             <p className="text-base text-gray-500 leading-[1.8] mb-8">
-              LivePortfolio generates a complete professional portfolio from your CV in under 5 minutes. Upload your CV — we write the professional copy, design the layout, and publish a live portfolio at liveportfolio.site/yourname. No design skills, no coding, no blank page.
+              LivePortfolio creates a professional portfolio for you from your CV or a few answers. We write the first draft, you choose a design and edit anything you like, and when you are ready you publish it at liveportfolio.site/yourname. No design skills, no coding, no blank page.
             </p>
             <div className="flex flex-col gap-3">
               <Link
-                href={CREATE_HREF}
+                href={withSrc(CREATE_HREF, 'seo_what')}
                 className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors shadow-lg shadow-[#0A66C2]/20 self-start"
               >
-                Build My Portfolio →
+                {CTA}
               </Link>
               <span className="text-sm text-gray-400">Free to build and preview. No credit card needed.</span>
             </div>
@@ -351,13 +353,13 @@ export default function WhatIsAPortfolioPage() {
             Ready to build yours?
           </h2>
           <p className="text-lg text-gray-500 leading-relaxed mb-8 max-w-xl">
-            Upload your CV and we turn it into a professional portfolio in minutes — with AI-written copy, beautiful templates, and a live URL you can share today.
+            Upload your CV or answer a few questions, and we turn it into a professional portfolio: the first draft written for you, designs to choose from, and one link to share when you publish.
           </p>
           <Link
-            href={CREATE_HREF}
+            href={withSrc(CREATE_HREF, 'seo_what')}
             className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors"
           >
-            Build My Portfolio →
+            {CTA}
           </Link>
           <p className="text-sm text-gray-400 mt-4">Free to build and preview. No credit card needed.</p>
         </div>

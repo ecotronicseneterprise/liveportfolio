@@ -1,4 +1,6 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
+import { CTA } from '@/lib/copy/positioning'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
 import { BILLING_COPY } from '@/lib/billing/copy'
 import type { Metadata } from 'next'
@@ -54,10 +56,10 @@ export default function FreePortfolioWebsitePage() {
           </p>
           <div className="flex flex-col gap-3">
             <Link
-              href={CREATE_HREF}
+              href={withSrc(CREATE_HREF, 'seo_free')}
               className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors shadow-lg shadow-[#0A66C2]/20 self-start"
             >
-              Build My Portfolio, Free →
+              {CTA}
             </Link>
             <span className="text-sm text-gray-400">No credit card needed. No time limit on previewing.</span>
           </div>
@@ -79,7 +81,7 @@ export default function FreePortfolioWebsitePage() {
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
           <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-4">Why build before you commit</h2>
           <p className="text-base text-gray-500 leading-[1.8] max-w-2xl">
-            You shouldn't have to pay to find out if a tool is any good. Upload your CV, let the AI write your portfolio, try different templates, see the finished product exactly as a recruiter would see it — all before spending anything. If it's not right for you, you've lost nothing but a few minutes.
+            You shouldn't have to pay to find out if a tool is any good. Upload your CV, let the AI write your portfolio, try different templates, see the finished product exactly as the people you send it to would see it — all before spending anything. If it's not right for you, you've lost nothing.
           </p>
         </div>
       </section>
@@ -125,10 +127,10 @@ export default function FreePortfolioWebsitePage() {
             Build yours free. Publish when you're ready.
           </p>
           <Link
-            href={CREATE_HREF}
+            href={withSrc(CREATE_HREF, 'seo_free')}
             className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors"
           >
-            Build My Portfolio, Free →
+            {CTA}
           </Link>
           <p className="text-sm text-gray-400 mt-4">No credit card needed. No time limit on previewing.</p>
         </div>

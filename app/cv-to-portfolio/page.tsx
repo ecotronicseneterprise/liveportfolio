@@ -1,4 +1,6 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
+import { CTA } from '@/lib/copy/positioning'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -6,12 +8,12 @@ import LandingNav from '@/components/LandingNav'
 import ContactLinks from '@/components/ContactLinks'
 
 export const metadata: Metadata = {
-  title: 'CV to Portfolio Website Converter — Free to Try | LivePortfolio',
-  description: 'Turn your CV into a professional portfolio website in minutes. AI writes your story, you publish a live link. Free to build and preview — no credit card needed.',
+  title: { absolute: 'CV to Portfolio Website: Created for You From Your CV | LivePortfolio' },
+  description: 'Turn your CV into a professional portfolio website, created for you, with one link to share. Free to build and preview; no credit card needed.',
   alternates: { canonical: 'https://liveportfolio.site/cv-to-portfolio' },
   openGraph: {
-    title: 'CV to Portfolio Website Converter | LivePortfolio',
-    description: 'Turn your CV into a professional portfolio website in minutes. Free to build and preview.',
+    title: 'CV to Portfolio Website: Created for You From Your CV',
+    description: 'Turn your CV into a professional portfolio website with one link to share. Free to build and preview.',
     url: 'https://liveportfolio.site/cv-to-portfolio',
     type: 'website',
   },
@@ -28,7 +30,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How long does it actually take?',
-    a: 'Most people go from CV upload to a finished, previewable portfolio in under 5 minutes. Publishing it live takes as long as it takes you to pick a plan.',
+    a: 'Not long. Upload your CV, review the draft and preview it; you can stop and come back at any time. Publishing takes as long as picking a plan.',
   },
   {
     q: 'Is it free?',
@@ -46,20 +48,20 @@ export default function CvToPortfolioPage() {
         <div className="w-full px-6 sm:px-10 lg:px-16 pt-14 sm:pt-20 pb-12 sm:pb-16 max-w-4xl">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#E8F0F9] border border-[#0A66C2]/20 rounded-full text-xs text-[#0A66C2] font-medium mb-7">
             <span className="w-2 h-2 bg-[#0A66C2] rounded-full animate-pulse flex-shrink-0" />
-            CV to portfolio — in minutes
+            CV to portfolio, created for you
           </div>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0A0A0A] leading-[1.05] mb-6">
-            Turn Your CV Into a Portfolio Website in 5 Minutes
+            Turn Your CV Into a Portfolio Website
           </h1>
           <p className="text-lg sm:text-xl text-gray-500 leading-relaxed mb-8 max-w-2xl">
             You already did the hard part — building the experience. LivePortfolio takes your CV and turns it into a portfolio website that actually gets read, not just filed away.
           </p>
           <div className="flex flex-col gap-3">
             <Link
-              href={CREATE_HREF}
+              href={withSrc(CREATE_HREF, 'seo_cv')}
               className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors shadow-lg shadow-[#0A66C2]/20 self-start"
             >
-              Build My Portfolio →
+              {CTA}
             </Link>
             <span className="text-sm text-gray-400">Free to build and preview. No credit card needed.</span>
           </div>
@@ -73,7 +75,7 @@ export default function CvToPortfolioPage() {
           <div className="max-w-2xl">
             <p className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6">A CV is a list. A portfolio is proof.</p>
             <p className="text-base text-gray-500 leading-[1.8] mb-4">
-              Recruiters spend seconds on a CV before deciding whether to keep reading. A portfolio gives them something a CV can't: a reason to remember you after they've closed the tab. But building one from scratch takes design skills, a free weekend, and more patience than most job searches leave you with.
+              People spend seconds on a CV before deciding whether to keep reading, whether they are hiring, choosing someone to work with or reviewing an application. A portfolio gives them something a CV can't: a reason to remember you after they've closed the tab. But building one from scratch takes design skills, a free weekend and more patience than most people have.
             </p>
           </div>
         </div>
@@ -92,13 +94,13 @@ export default function CvToPortfolioPage() {
               },
               {
                 step: '02',
-                title: 'AI writes your story',
+                title: 'Your first draft is written for you',
                 desc: 'LivePortfolio\'s AI turns your bullet points into a portfolio that reads like a person wrote it — because it\'s built to sound like you, not like a template.',
               },
               {
                 step: '03',
                 title: 'Publish and share',
-                desc: 'Get a live link at liveportfolio.site/yourname. Put it in your email signature, your LinkedIn, your next application. Free to preview before you ever pay anything.',
+                desc: 'Get a live link at liveportfolio.site/yourname. Put it in your email signature, your LinkedIn, your next proposal or application. Free to preview before you ever pay anything.',
               },
             ].map((item, i) => (
               <div
@@ -175,10 +177,10 @@ export default function CvToPortfolioPage() {
             Let us turn it into a portfolio that actually gets seen.
           </p>
           <Link
-            href={CREATE_HREF}
+            href={withSrc(CREATE_HREF, 'seo_cv')}
             className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors"
           >
-            Build My Portfolio →
+            {CTA}
           </Link>
           <p className="text-sm text-gray-400 mt-4">Free to build and preview. No credit card needed.</p>
         </div>

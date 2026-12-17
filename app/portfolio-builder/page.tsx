@@ -1,4 +1,6 @@
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
+import { CTA } from '@/lib/copy/positioning'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -6,12 +8,12 @@ import LandingNav from '@/components/LandingNav'
 import ContactLinks from '@/components/ContactLinks'
 
 export const metadata: Metadata = {
-  title: 'AI Portfolio Builder — From CV to Live Website in Minutes | LivePortfolio',
-  description: 'The portfolio builder for people who don\'t have hours to build a portfolio. Upload your CV, let AI do the writing, publish a professional website in minutes.',
+  title: { absolute: 'Portfolio Builder That Starts From Your CV | LivePortfolio' },
+  description: 'A portfolio created for you from your CV or a few answers, not a blank canvas. Edit it, preview it free, and publish one link when you are ready.',
   alternates: { canonical: 'https://liveportfolio.site/portfolio-builder' },
   openGraph: {
-    title: 'AI Portfolio Builder | LivePortfolio',
-    description: 'Upload your CV, let AI do the writing, publish in minutes. No design skills needed.',
+    title: 'Portfolio Builder That Starts From Your CV',
+    description: 'Start from your CV or a few answers, not a blank page. No design skills needed.',
     url: 'https://liveportfolio.site/portfolio-builder',
     type: 'website',
   },
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 const FAQ_ITEMS = [
   {
     q: 'What\'s the difference between LivePortfolio and Wix or Squarespace?',
-    a: 'Wix and Squarespace are general website builders — powerful, but they assume you\'re starting from nothing and have hours to design. LivePortfolio is purpose-built for career portfolios: you start from your CV, the AI writes the copy, and the templates are already optimized for what recruiters actually look for.',
+    a: 'Wix and Squarespace are general website builders — powerful, but they assume you\'re starting from nothing and have hours to design. LivePortfolio is built for professional portfolios: you start from your CV or a few answers, the first draft is written for you, and the designs are made to show your work clearly.',
   },
   {
     q: 'Can I customize the design after the AI generates it?',
@@ -42,20 +44,20 @@ export default function PortfolioBuilderPage() {
         <div className="w-full px-6 sm:px-10 lg:px-16 pt-14 sm:pt-20 pb-12 sm:pb-16 max-w-4xl">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#E8F0F9] border border-[#0A66C2]/20 rounded-full text-xs text-[#0A66C2] font-medium mb-7">
             <span className="w-2 h-2 bg-[#0A66C2] rounded-full animate-pulse flex-shrink-0" />
-            AI-powered — no design skills needed
+            Created for you, no design skills needed
           </div>
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#0A0A0A] leading-[1.05] mb-6">
             The Portfolio Builder for People Who Don&apos;t Have Time to Build a Portfolio
           </h1>
           <p className="text-lg sm:text-xl text-gray-500 leading-relaxed mb-8 max-w-2xl">
-            Most portfolio builders hand you a blank canvas and call it flexibility. LivePortfolio hands you a finished portfolio, built from your CV, in the time it takes to make a cup of tea.
+            Most portfolio builders hand you a blank canvas and call it flexibility. LivePortfolio hands you a finished draft, created from your CV or a few answers, that you can edit, preview and share.
           </p>
           <div className="flex flex-col gap-3">
             <Link
-              href={CREATE_HREF}
+              href={withSrc(CREATE_HREF, 'seo_builder')}
               className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors shadow-lg shadow-[#0A66C2]/20 self-start"
             >
-              Build My Portfolio →
+              {CTA}
             </Link>
             <span className="text-sm text-gray-400">Free to build and preview. No credit card needed.</span>
           </div>
@@ -75,9 +77,9 @@ export default function PortfolioBuilderPage() {
       {/* ── What makes it AI ── */}
       <section className="w-full bg-gray-50 border-b border-gray-100">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
-          <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-4">What makes it an AI portfolio builder, specifically</h2>
+          <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-4">What "created for you" means</h2>
           <p className="text-base text-gray-500 leading-[1.8] max-w-2xl">
-            The "AI" isn't a gimmick — it's the part that actually saves you time. You upload your CV. The AI reads your experience, understands what's worth highlighting, and writes portfolio copy that sounds professional and specific, not generic. You're not filling in a Mad Libs template. You're getting a first draft good enough to publish.
+            It's the part that actually saves you time. You upload your CV or answer a few questions. LivePortfolio reads your experience, picks out what's worth highlighting, and writes portfolio copy that sounds professional and specific, not generic. You're not filling in a template. You start from a first draft you can edit and publish.
           </p>
         </div>
       </section>
@@ -85,10 +87,10 @@ export default function PortfolioBuilderPage() {
       {/* ── Built for the way people job hunt ── */}
       <section className="w-full border-b border-gray-100">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
-          <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-8">Built for the way people actually job hunt now</h2>
+          <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-8">Built for the way people share their work now</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl">
             {[
-              'Speed — a finished, previewable portfolio in minutes, not a weekend project',
+              'A finished draft to start from, not a blank page or a weekend project',
               'Visitor analytics on Pro: country, source and timing of each visit',
               'Mobile-first templates — because most of your traffic will come from someone clicking a link on their phone',
               'A real URL — not a PDF, not a Notion doc pretending to be a website',
@@ -133,10 +135,10 @@ export default function PortfolioBuilderPage() {
             Your portfolio can be ready before your next coffee goes cold.
           </p>
           <Link
-            href={CREATE_HREF}
+            href={withSrc(CREATE_HREF, 'seo_builder')}
             className="inline-flex items-center gap-2 px-8 py-4 bg-[#0A66C2] text-white text-base font-bold rounded-full hover:bg-[#084D9A] transition-colors"
           >
-            Build My Portfolio →
+            {CTA}
           </Link>
           <p className="text-sm text-gray-400 mt-4">Free to build and preview. No credit card needed.</p>
         </div>

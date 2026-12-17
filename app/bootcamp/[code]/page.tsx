@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${bootcamp.name} × LivePortfolio — Free Portfolio for Students`,
-    description: `${bootcamp.name} students get 6 months of free access to LivePortfolio. Build your portfolio in minutes.`,
+    description: `${bootcamp.name} students get 6 months of free access to LivePortfolio: a professional portfolio created from your CV or a few answers, with one link to share.`,
     robots: { index: false, follow: false },
   }
 }
