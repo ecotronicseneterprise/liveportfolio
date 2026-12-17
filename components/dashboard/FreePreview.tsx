@@ -12,6 +12,7 @@ import { ALL_TEMPLATES, PLANS, PRO_TEMPLATES, comingSoon, isProTemplate, type Pl
 import { BILLING_COPY, formatNaira } from '@/lib/billing/copy'
 import { track } from '@/lib/track'
 import { t } from '@/lib/onboarding/t'
+import { portfolioIntelligence } from '@/lib/dashboard/intelligence'
 
 const NUDGE_KEY = 'lp_tiles_nudged'
 const SWIPE_PX = 56
@@ -28,6 +29,8 @@ export interface FreePreviewProps {
   onPick: (id: TemplateId) => void
   onUpgrade: () => void
   onPublish: () => void
+  /** Open the editor at a field (the dashboard's goEdit). Without it the checklist is shown without buttons. */
+  onFix?: (targetId: string) => void
 }
 
 /** Next/previous design in the row, wrapping round. Pure, so it can be tested. */
@@ -37,7 +40,7 @@ export const stepTemplate = (current: string, delta: 1 | -1): TemplateId => {
   return ALL_TEMPLATES[(from + delta + ALL_TEMPLATES.length) % ALL_TEMPLATES.length]
 }
 
-export default function FreePreview({ content, plan, slug, liveUrl, previewId, savedId, onPick, onUpgrade, onPublish }: FreePreviewProps) {
+export default function FreePreview({ content, plan, slug, liveUrl, previewId, savedId, onPick, onUpgrade, onPublish, onFix }: FreePreviewProps) {
   const live = useDebounced(content, 250)
   const row = useRef<HTMLUListElement>(null)
   const tileRefs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -170,6 +173,7 @@ export default function FreePreview({ content, plan, slug, liveUrl, previewId, s
         <p className="mt-1 text-sm text-gray-700">{t(isFree ? 'freeSplit.valueLead' : 'freeSplit.liveLead')}</p>
         {isFree ? (
           <>
+            <ReadyCheck content={content} onFix={onFix} />
             <button
               type="button"
               onClick={() => { track('publish_click', { surface: 'dashboard_preview' }); onPublish() }}
@@ -204,6 +208,45 @@ export default function FreePreview({ content, plan, slug, liveUrl, previewId, s
           </>
         )}
       </section>
+    </div>
+  )
+}
+
+/**
+ * The Publish screen's checklist: the same "Portfolio strength" checklist the dashboard uses (lib/dashboard/intelligence.ts), its score, the one
+ * or two gaps that matter most with a button straight to the field, and the reminder that publishing now is fine. Never blocks publishing.
+ */
+export function ReadyCheck({ content, onFix }: { content: PortfolioContent; onFix?: (targetId: string) => void }) {
+  const q = portfolioIntelligence(content)
+  const top = q.improvements.slice(0, 2)
+  return (
+    <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-gray-900">{t('freeSplit.readyScore', { score: q.score })}</p>
+        <div className="h-2 w-24 flex-shrink-0 overflow-hidden rounded-full bg-gray-200" aria-hidden="true">
+          <div className="h-full rounded-full bg-[#0A66C2]" style={{ width: `${q.score}%` }} />
+        </div>
+      </div>
+      {top.length > 0 ? (
+        <>
+          <p className="mt-2 text-sm text-gray-700">{t('freeSplit.readyTop')}</p>
+          <ul className="mt-1 space-y-1.5">
+            {top.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="text-sm text-gray-900">{i.title}</span>
+                {onFix && (
+                  <button type="button" onClick={() => onFix(i.action.targetId)} className="min-h-[44px] text-sm font-semibold text-[#0A66C2] underline underline-offset-2 hover:text-[#084D9A]">
+                    {i.cta}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-2 text-sm text-gray-700">{t('freeSplit.readyGood')}</p>
+      )}
+      <p className="mt-2 text-xs text-gray-600">{t('freeSplit.readyNote')}</p>
     </div>
   )
 }

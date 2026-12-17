@@ -1,6 +1,7 @@
 'use client'
 
-import { CREATE_HREF, SIGNIN_HREF } from '@/lib/onboarding/entry'
+import { SIGNIN_HREF } from '@/lib/onboarding/entry'
+import { portfolioIntelligence } from '@/lib/dashboard/intelligence'
 import { useEffect, useState, useCallback } from 'react'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { getSupabaseClient } from '@/lib/supabase'
@@ -187,69 +188,6 @@ function CelebrationOverlay({
       </div>
     </div>
   )
-}
-
-interface HealthItem {
-  label: string
-  points: number
-  earned: boolean
-  hint: string
-}
-
-function calculateHealth(content: PortfolioContent): { score: number; items: HealthItem[] } {
-  const items: HealthItem[] = [
-    {
-      label: 'Profile photo',
-      points: 10,
-      earned: !!content.avatar_url,
-      hint: 'Add a profile photo in Step 1',
-    },
-    {
-      label: 'GitHub profile',
-      points: 10,
-      earned: !!content.github_url,
-      hint: 'Add your GitHub URL in Step 1',
-    },
-    {
-      label: 'LinkedIn profile',
-      points: 10,
-      earned: !!content.linkedin_url,
-      hint: 'Add your LinkedIn URL in Step 1',
-    },
-    {
-      label: '3 or more projects',
-      points: 20,
-      earned: content.projects?.length >= 3,
-      hint: 'Add more projects in Step 2 (currently have ' + (content.projects?.length || 0) + ')',
-    },
-    {
-      label: 'Project outcomes with metrics',
-      points: 15,
-      earned: (content.projects || []).some((p) => /\d/.test(p.outcome || '')),
-      hint: 'Include numbers in your project descriptions (e.g. "reduced load time by 40%")',
-    },
-    {
-      label: 'Detailed bio (100+ words)',
-      points: 10,
-      earned: (content.about || '').split(' ').length > 100,
-      hint: 'Expand your bio in Step 1 for AI to write more',
-    },
-    {
-      label: '5 or more skills',
-      points: 10,
-      earned: (content.skills || []).length >= 5,
-      hint: 'Add more tech skills via project stack fields',
-    },
-    {
-      label: 'Work experience',
-      points: 15,
-      earned: (content.experience || []).length > 0,
-      hint: 'Experience section helps recruiters trust you',
-    },
-  ]
-
-  const score = items.reduce((sum, item) => sum + (item.earned ? item.points : 0), 0)
-  return { score, items }
 }
 
 export default function PreviewPage() {
@@ -512,8 +450,10 @@ export default function PreviewPage() {
     )
   }
 
-  const { score, items } = calculateHealth(content)
-  const missing = items.filter((i) => !i.earned)
+  // Same checklist and score as the dashboard's "Portfolio strength" (lib/dashboard/intelligence.ts); the fixes happen in the dashboard editor.
+  const strength = portfolioIntelligence(content)
+  const score = strength.score
+  const missing = strength.improvements.slice(0, 2)
   const Template = TEMPLATES[template]
 
   return (
@@ -616,17 +556,18 @@ export default function PreviewPage() {
             </div>
 
             {missing.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs text-gray-600">Worth doing before you publish:</span>
                 {missing.map((item) => (
-                  <div
-                    key={item.label}
-                    title={item.hint}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-gray-100 rounded-full text-xs text-gray-500 hover:border-[#0A66C2] hover:text-[#0A66C2] cursor-pointer transition-colors"
-                    onClick={() => router.push(CREATE_HREF)}
+                  <button
+                    type="button"
+                    key={item.id}
+                    title={item.detail}
+                    className="min-h-[44px] sm:min-h-0 flex items-center px-3 py-1 bg-white border border-gray-200 rounded-full text-xs text-gray-700 hover:border-[#0A66C2] hover:text-[#0A66C2] transition-colors"
+                    onClick={() => router.push('/dashboard')}
                   >
-                    <span className="text-gray-300">+{item.points}</span>
-                    <span>{item.label}</span>
-                  </div>
+                    {item.cta}
+                  </button>
                 ))}
               </div>
             )}

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { FAQ, faqJsonLd } from '../components/landing/faq'
 import { BILLING_COPY } from '../lib/billing/copy'
-import { calculateHealthScore } from '../lib/portfolio/derive'
+import { portfolioIntelligence, QUALITY_CAP } from '../lib/dashboard/intelligence'
 
 const all = FAQ.map((f) => `${f.q} ${f.text}`).join('\n')
 
@@ -41,14 +41,11 @@ describe('homepage FAQ', () => {
     expect(all).not.toMatch(/anonym/i) // pseudonymised at best, never anonymous
   })
 
-  it('describes the checklist score with the points the code uses', () => {
-    const full = calculateHealthScore({
-      avatar_url: 'x', github_url: 'x', linkedin_url: 'x', about: 'word '.repeat(120), skills: ['a', 'b', 'c', 'd', 'e'],
-      projects: [1, 2, 3].map((n) => ({ title: `P${n}`, outcome: `${n}0% faster` })), experience: [{ company: 'A', role: 'B', period: 'C' }],
-    } as never)
-    expect(full).toBe(100)
+  it('describes the dashboard score the way the code computes it', () => {
+    const q = portfolioIntelligence({})
     const score = FAQ.find((f) => f.q === 'What does the score measure?')!.text
-    const points = [...score.matchAll(/\((\d+) points? each\)|\((\d+)\)|\(5 each, up to (\d+)\)/g)].map((m) => Number(m[1] ? Number(m[1]) * 3 : m[2] ?? m[3]))
-    expect(points.reduce((a, b) => a + b, 0)).toBe(100)
+    expect(score).toContain(`share of ${q.total} checks`)
+    expect(score).toContain(`stops at ${QUALITY_CAP}`)
+    for (const group of ['who you are', 'your projects', 'your background', 'your skills', 'next steps']) expect(score).toContain(group)
   })
 })

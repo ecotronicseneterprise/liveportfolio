@@ -1,6 +1,6 @@
 // The homepage FAQ: ONE list, used for both the visible questions and the FAQPage structured data, so the two can never drift apart.
 // Every answer describes what the code does today. Sources: plans and prices lib/plans.ts; billing wording lib/billing/copy.ts; the
-// checklist score lib/portfolio/derive.ts (calculateHealthScore); the Pro career score app/api/score/route.ts (presence 25, projects 35,
+// checklist score lib/dashboard/intelligence.ts (portfolioIntelligence, the dashboard's Portfolio strength); the Pro career score app/api/score/route.ts (presence 25, projects 35,
 // experience 25, skills 15); expiry app/api/cron/expire-plans/route.ts (3 days' grace). Do not promise reminder e-mails before a plan
 // ends: they are not built (docs/payment-redesign.md 2.6).
 import type { ReactNode } from 'react'
@@ -53,7 +53,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: 'What does the score measure?',
-    text: 'Every portfolio gets a checklist score out of 100: a photo, a LinkedIn link and a GitHub link (10 points each), at least three projects (20), project outcomes with a number in them (5 each, up to 15), an About section of more than 100 words (10), at least five skills (10) and at least one job (15). It shows what is missing and what to add. Pro also gives a weekly career score out of 100 across presence, projects, experience and skills, with a short summary of what to improve.',
+    text: 'Your dashboard shows a portfolio strength score out of 100: the share of 19 checks your portfolio passes. They cover who you are (name, role, headline, photo, location, contact e-mail and an About section), your projects (a named project, what it was for, its outcome and a link), your background (experience or education, with some detail), your skills (at least five) and next steps (three or more projects, a result with a real figure, a project image, eight or more skills, and a certification, award or testimonial). The score stops at 95, because there is always something newer to add. Each missing item has a button that takes you straight to the field. Pro also gives a weekly career score out of 100 across presence, projects, experience and skills, with a short summary of what to improve.',
   },
   {
     q: 'Who can see my portfolio and my data?',

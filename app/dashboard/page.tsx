@@ -1688,6 +1688,7 @@ export default function DashboardPage() {
                 }}
                 onUpgrade={() => { setUpgradeProOnly(true); setShowUpgradeModal(true) }}
                 onPublish={() => setShowUpgradeModal(true)}
+                onFix={goEdit}
               />
             }
           >
