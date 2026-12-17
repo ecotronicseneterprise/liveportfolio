@@ -10,6 +10,7 @@ import { captureAttribution, clearBootcamp, confirmNext, readAttribution } from 
 import { getAuth, useFlow } from '@/lib/onboarding/use-flow'
 import { getSupabaseClient } from '@/lib/supabase'
 import { t } from '@/lib/onboarding/t'
+import { isDisposableEmail } from '@/lib/disposable-email'
 import { includedFeatures, newFeatures } from '@/lib/plans'
 import FlowShell, { FlowLoading } from './ui/FlowShell'
 import { AlertIcon, CheckIcon } from './ui/icons'
@@ -61,6 +62,7 @@ export default function AccountStep() {
     e.preventDefault()
     setError(''); setNotice('')
     if (!isValidEmail(email)) { setError(t('errors.invalid_email')); return }
+    if (mode === 'create' && isDisposableEmail(email)) { setError(t('errors.disposable_email')); return }
     if (mode === 'create' && password.length < MIN_PASSWORD) { setError(t('errors.weak_password')); return }
     setBusy(true)
     try {

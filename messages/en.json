@@ -123,6 +123,7 @@
   },
   "errors": {
     "invalid_email": "Enter a valid email address.",
+    "disposable_email": "Please sign up with a permanent e-mail address. Temporary e-mail services are not accepted.",
     "weak_password": "That password is too weak. Use at least 10 characters.",
     "captcha": "Please complete the check and try again.",
     "rate_limited": "Too many attempts. Wait a moment and try again.",

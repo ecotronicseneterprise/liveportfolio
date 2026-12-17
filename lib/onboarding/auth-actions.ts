@@ -34,6 +34,7 @@ export type OtpType = 'signup' | 'email' | 'recovery' | 'email_change' | 'invite
 
 export type ErrorCode =
   | 'invalid_email'
+  | 'disposable_email'
   | 'weak_password' | 'captcha' | 'rate_limited' | 'invalid_credentials' | 'code_invalid' | 'network' | 'unknown'
 
 export type AccountOutcome =
@@ -47,6 +48,8 @@ export function classifyAuthError(err: unknown): { code: ErrorCode | 'exists' | 
   if (err instanceof TypeError) return { code: 'network', message: 'network' }
   const e = (err ?? {}) as { message?: string; status?: number; code?: string }
   const msg = String(e.message ?? '')
+  // the before-user-created hook (app/api/auth/before-user-created) refuses throwaway domains with this wording
+  if (/temporary e-mail services|permanent e-mail address/i.test(msg)) return { code: 'disposable_email', message: msg }
   if (e.code === 'email_address_invalid' || /invalid email|email.*invalid|valid email/i.test(msg)) return { code: 'invalid_email', message: msg }
   if (e.code === 'user_already_exists' || /already (been )?registered|already exists/i.test(msg)) return { code: 'exists', message: msg }
   if (e.code === 'email_not_confirmed' || /email not confirmed/i.test(msg)) return { code: 'unconfirmed', message: msg }
