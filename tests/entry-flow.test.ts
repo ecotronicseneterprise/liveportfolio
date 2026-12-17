@@ -260,19 +260,19 @@ describe('import step: 2 x 2 blocks', () => {
     expect(text[0]).toContain('Upload a CV')
     expect(text[1]).toContain('GitHub')
     expect(text[2]).toContain('Paste text')
-    expect(text[3]).toContain('Fill in manually')
+    expect(text[3]).toContain('Answer a few questions')
     expect(html.match(/Recommended/g)).toHaveLength(1)
     expect(text[0]).toContain('Recommended')
   })
   it('no "Or start from" row, the notice sits below the grid, and no "start blank" link', async () => {
     const html = await renderImport('true')
     expect(html).not.toMatch(/Or start from|Start blank/i)
-    expect(html.indexOf('we send it to OpenAI')).toBeGreaterThan(html.indexOf('Fill in manually'))
+    expect(html.indexOf('we send it to OpenAI')).toBeGreaterThan(html.indexOf('Answer a few questions'))
   })
-  it('flag off: only Upload CV and Fill in manually (GitHub and paste need the import flag)', async () => {
+  it('flag off: only Upload CV and Answer a few questions (GitHub and paste need the import flag)', async () => {
     const html = await renderImport('false')
     expect(html).toContain('Upload a CV')
-    expect(html).toContain('Fill in manually')
+    expect(html).toContain('Answer a few questions')
     expect(html).not.toContain('GitHub username')
     expect(html).not.toContain('Paste text')
   })
