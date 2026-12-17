@@ -1,5 +1,6 @@
 // Public documentation content for the assistant connection. Generated from the tool registry, so it cannot describe a tool that
 // does not exist (tests/mcp-docs.test.ts also checks llms.txt and the server card against it).
+import { VALUE } from '@/lib/copy/positioning'
 import { TOOLS } from './tools'
 
 export const MCP_URL = `${(process.env.NEXT_PUBLIC_APP_URL || 'https://liveportfolio.site').replace(/\/$/, '')}/mcp`
@@ -58,12 +59,11 @@ export function toolsReference() {
   }))
 }
 
-export function llmsTxt(): string {
+/** The assistant-connection part of /llms.txt (the rest, what LivePortfolio is, comes from app/llms.txt/route.ts). */
+export function mcpSections(): string {
   const origin = MCP_URL.replace(/\/mcp$/, '')
   return [
-    '# LivePortfolio',
-    '',
-    '> LivePortfolio builds a professional portfolio website from a CV or a few details. Your own AI assistant (Claude, ChatGPT, Claude Code) can edit your portfolio for you through a documented MCP server.',
+    'A person on Pro can let their own AI assistant (Claude, ChatGPT, Claude Code) edit their portfolio through a documented MCP server.',
     '',
     `MCP server (Streamable HTTP, OAuth 2.1 with PKCE): ${MCP_URL}`,
     `Protected-resource metadata: ${origin}/.well-known/oauth-protected-resource`,
@@ -86,11 +86,15 @@ export function llmsTxt(): string {
   ].join('\n')
 }
 
+export function llmsTxt(): string {
+  return ['# LivePortfolio', '', `> ${VALUE}`, '', mcpSections()].join('\n')
+}
+
 export function serverCard() {
   return {
     name: 'liveportfolio',
     title: 'LivePortfolio',
-    description: 'Read and edit your LivePortfolio portfolio from your AI assistant. Edits are saved as undoable versions; removals, new links and whole-list replacements need your approval on the website. Requires a Pro account.',
+    description: 'LivePortfolio shows what you do, in one link. Read and edit your LivePortfolio portfolio from your AI assistant. Edits are saved as undoable versions; removals, new links and whole-list replacements need your approval on the website. Requires a Pro account.',
     url: MCP_URL,
     transport: 'streamable-http',
     protocolVersions: ['2025-11-25', '2025-06-18', '2025-03-26'],

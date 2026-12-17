@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import CopyButton from '@/components/docs/CopyButton'
 import SansShell from '@/components/landing/SansShell'
 import FirstMessage from '@/components/docs/FirstMessage'
+import { VALUE } from '@/lib/copy/positioning'
 
 export const metadata: Metadata = {
   title: 'Connect Claude or ChatGPT to your portfolio',
@@ -32,6 +33,7 @@ export default function ConnectPage() {
         Connect Claude or ChatGPT once. Then tell it about a new job or certification and it is added to your portfolio. Every change can be undone, and nothing is removed without your approval.
       </p>
       <p className="mt-2 text-sm text-neutral-600">Included with Pro. You need a Claude or ChatGPT account.</p>
+      <p className="mt-2 text-sm text-neutral-600">New to LivePortfolio? {VALUE} <a href="/" className="text-[#0A66C2] underline underline-offset-2">See how it works</a>.</p>
 
       <div className="mt-6"><FirstMessage /></div>
 

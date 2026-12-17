@@ -48,3 +48,20 @@ describe('every surface reads the positioning', () => {
     expect(read('app/blog/BlogComponents.tsx')).toContain('{VALUE}')
   })
 })
+
+describe('llms.txt for AI agents', () => {
+  it('says what LivePortfolio is, who it is for, real prices from plans.ts, and keeps the MCP and docs sections', async () => {
+    const { llmsText } = await import('../lib/copy/llms')
+    const { PLANS, comingSoon } = await import('../lib/plans')
+    const txt = llmsText()
+    expect(txt.startsWith('# LivePortfolio\n\n> ' + P.VALUE)).toBe(true)
+    expect(txt).toContain(P.TAGLINE)
+    for (const u of P.USE_CASES) expect(txt).toContain(u.title)
+    expect(txt).toContain(`₦${PLANS.basic.priceNgn!.toLocaleString('en-NG')}`)
+    expect(txt).toContain(`₦${PLANS.pro.priceNgn!.toLocaleString('en-NG')}`)
+    for (const f of comingSoon()) expect(txt).toContain(`do not describe as available): `)
+    expect(txt).toContain('## Assistant connection (MCP)')
+    expect(txt).toContain('## All documentation pages')
+    expect(txt.toLowerCase()).not.toMatch(/hireable|ai portfolio builder|in minutes/)
+  })
+})

@@ -68,6 +68,7 @@ export function middleware(req: NextRequest) {
         'portfolio',
         'portfolio-builder',
         'preview',
+        'pricing',
         'privacy',
         'reset-password',
         'terms',
