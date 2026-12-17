@@ -10,25 +10,34 @@ import { after } from 'next/server'
 import { createVisitReceipt, recordVisit, safeReferrer, trackablePortfolio, visitorFromHeaders } from '@/lib/analytics/visits'
 import type { Metadata } from 'next'
 import { getSupabaseAdmin } from '@/lib/supabase'
-import Minimal from '@/components/templates/Minimal'
-import Bold from '@/components/templates/Bold'
-import Creative from '@/components/templates/Creative'
-import Developer from '@/components/templates/Developer'
-import Designer from '@/components/templates/Designer'
-import DataScientist from '@/components/templates/DataScientist'
-import ProductManager from '@/components/templates/ProductManager'
-import Finance from '@/components/templates/Finance'
-import Graduate from '@/components/templates/Graduate'
-import Cybersecurity from '@/components/templates/Cybersecurity'
+import dynamic from 'next/dynamic'
+// Every design is loaded on demand: a page pulls in the code, CSS and font preloads of the ONE design it shows, not all ten. Importing them
+// statically made every portfolio preload about 400 KB of other designs' fonts, which delayed its own text (SEO audit, December 2026).
+const Minimal = dynamic(() => import('@/components/templates/Minimal'))
+const Bold = dynamic(() => import('@/components/templates/Bold'))
+const Creative = dynamic(() => import('@/components/templates/Creative'))
+const Developer = dynamic(() => import('@/components/templates/Developer'))
+const Designer = dynamic(() => import('@/components/templates/Designer'))
+const DataScientist = dynamic(() => import('@/components/templates/DataScientist'))
+const ProductManager = dynamic(() => import('@/components/templates/ProductManager'))
+const Finance = dynamic(() => import('@/components/templates/Finance'))
+const Graduate = dynamic(() => import('@/components/templates/Graduate'))
+const Cybersecurity = dynamic(() => import('@/components/templates/Cybersecurity'))
 import type { PortfolioContent } from '@/components/templates/Minimal'
 import AcquisitionBar from './AcquisitionBar'
 import ViewTracker from './ViewTracker'
 import { canUseTemplate, entitlementsFor } from '@/lib/plans'
 import { planFromUserColumn } from '@/lib/getUserPlan'
 import { safeContent } from '@/lib/portfolio/render-safe'
-import Look from '@/components/blocks/Look'
-import ProDesign from '@/components/templates/pro/ProDesign'
+// The three block looks, also on demand (components/blocks/Look.tsx imports all three; it stays static for previews and tests).
+const LOOKS = {
+  studio: dynamic(() => import('@/components/blocks/looks/Studio')),
+  journal: dynamic(() => import('@/components/blocks/looks/Journal')),
+  ledger: dynamic(() => import('@/components/blocks/looks/Ledger')),
+}
+const ProDesign = dynamic(() => import('@/components/templates/pro/ProDesign'))
 import { portfolioRenderMode } from '@/lib/portfolio/render-mode'
+import { themeForTemplate } from '@/lib/blocks/presets'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -159,6 +168,8 @@ export default async function PortfolioPage({ params, searchParams }: Props) {
   const safe = safeContent(portfolio.content as unknown as Record<string, unknown>) as unknown as typeof portfolio.content
   const mode = portfolioRenderMode(safe, effectiveTemplate)
   const layout = mode.kind === 'blocks' ? mode.layout : null
+  const theme = layout ? themeForTemplate(effectiveTemplate) : null
+  const LookDesign = theme && theme in LOOKS ? LOOKS[theme as keyof typeof LOOKS] : null
   const paid = (data as { plan?: string }).plan === 'basic' || (data as { plan?: string }).plan === 'pro'
   // The "Built with LivePortfolio" badge: every page carries it unless the plan removes it (Pro). The link is tagged so Google Analytics can
   // show which published portfolios send visitors, and which of them go on to sign up.
@@ -189,8 +200,8 @@ export default async function PortfolioPage({ params, searchParams }: Props) {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(personSchema) }}
       />
       {receipt && <ViewTracker portfolioId={portfolio.id} receipt={receipt} />}
-      {mode.kind === 'pro' ? <ProDesign content={safe} template={mode.template} /> : layout
-        ? <Look template={effectiveTemplate} content={safe} layout={layout} page credit={badge} creditHref={creditHref} />
+      {mode.kind === 'pro' ? <ProDesign content={safe} template={mode.template} /> : layout && LookDesign
+        ? <LookDesign content={safe} layout={layout} page credit={badge} creditHref={creditHref} />
         : <Template content={safe} {...(BADGE_TEMPLATES.has(effectiveTemplate) ? { credit: badge, creditHref } : {})} />}
       {(data as { plan?: string }).plan !== 'basic' && (data as { plan?: string }).plan !== 'pro' && (
         <AcquisitionBar />
