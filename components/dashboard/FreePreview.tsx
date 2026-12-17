@@ -9,7 +9,7 @@ import { TemplateThumb, useDebounced } from '@/components/onboarding/TemplateGal
 import { TEMPLATE_LABEL } from '@/components/templates/dynamic'
 import { LockIcon, CheckIcon } from '@/components/onboarding/ui/icons'
 import { ALL_TEMPLATES, PLANS, PRO_TEMPLATES, comingSoon, isProTemplate, type PlanId, type TemplateId } from '@/lib/plans'
-import { formatNaira } from '@/lib/billing/copy'
+import { BILLING_COPY, formatNaira } from '@/lib/billing/copy'
 import { t } from '@/lib/onboarding/t'
 
 const NUDGE_KEY = 'lp_tiles_nudged'
@@ -176,13 +176,13 @@ export default function FreePreview({ content, plan, slug, liveUrl, previewId, s
             >
               {t('freeSplit.publish')}
             </button>
+            <p className="mt-2 text-center text-sm text-gray-600">{BILLING_COPY.shortReassurance}</p>
             <ul className="mt-3 space-y-1.5 text-sm text-gray-800 list-disc pl-5">
               <li>{t('freeSplit.valuePoint1', { slug: slug || 'yourname' })}</li>
               <li>{t('freeSplit.valuePoint2')}</li>
               <li>{t('freeSplit.basicLine', { price: formatNaira(PLANS.basic.priceNgn ?? 0) })}</li>
               <li>{t('freeSplit.proLine', { price: formatNaira(PLANS.pro.priceNgn ?? 0), count: PRO_TEMPLATES.length })}</li>
             </ul>
-            <p className="mt-3 text-sm text-gray-600">{t('freeSplit.oneTime')} {t('freeSplit.refund')}</p>
             {soon && <p className="mt-3 text-xs text-gray-600">{t('freeSplit.soon', { list: soon })}</p>}
           </>
         ) : (

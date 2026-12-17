@@ -9,20 +9,22 @@ import type { SectionSpec } from '@/lib/blocks/presets'
 import { t } from '@/lib/onboarding/t'
 import './landing.css'
 
+// The owner's own published portfolio: the one real example we link to from the sample.
+const REAL_PORTFOLIO = 'https://liveportfolio.site/cliffordnwanna'
+
 const specimen = (): PortfolioContent => ({
   name: t('landing.specimenName'),
   role: t('landing.specimenRole'),
   headline: t('landing.specimenHeadline'),
   about: t('landing.specimenAbout'),
   location: t('landing.specimenLocation'),
-  email: 'nwannachumaclifford@gmail.com',
-  phone: '+234 801 234 5678',
-  whatsapp: '2348012345678',
-  linkedin_url: 'https://www.linkedin.com/in/clifford-nwanna',
-  github_url: 'https://github.com/clifford-nwanna',
-  twitter_url: 'https://x.com/clifford_nwanna',
-  instagram_url: 'https://www.instagram.com/clifford.nwanna',
-  website_url: 'https://liveportfolio.site/clifford-nwanna',
+  // Example contact details only: none belong to a real person (example.com is reserved for documentation).
+  email: 'tobi@example.com',
+  phone: '+234 800 000 0000',
+  whatsapp: '2348000000000',
+  linkedin_url: 'https://www.linkedin.com/in/example',
+  github_url: 'https://github.com/example',
+  website_url: 'https://example.com',
   avatar_url: '/landing/dev-avatar.jpg',
   skills: [],
   skills_narrative: '',
@@ -68,11 +70,12 @@ export default function HeroSpecimen() {
         <input className="spec-r" type="radio" name="spec-look" id="spec-ledger" />
         <div className="spec-bar">
           {LOOKS.map((l) => <label key={l.id} htmlFor={`spec-${l.id}`}>{l.label}</label>)}
+          <span className="spec-badge">{t('landing.specimenBadge')}</span>
         </div>
         <div className="browser-window">
           <div className="browser-chrome" aria-hidden="true">
             <div className="browser-tabs"><i /><i /><i /><span className="browser-tab">{content.name} — Portfolio</span><b>+</b></div>
-            <div className="browser-toolbar"><span className="browser-controls">‹　›　↻</span><span className="browser-address"><span>⌑</span> liveportfolio.site/clifford-nwanna <span className="browser-lock">Secure</span></span><span className="browser-menu">⋮</span></div>
+            <div className="browser-toolbar"><span className="browser-controls">‹　›　↻</span><span className="browser-address"><span>⌑</span> liveportfolio.site/yourname <span className="browser-lock">Secure</span></span><span className="browser-menu">⋮</span></div>
           </div>
           <div className="spec-frame" tabIndex={0} role="region" aria-label={t('landing.specimenScrollLabel')}>
             {/* inert: it is a picture of a portfolio, so its links and fields are not part of the page's tab order */}
@@ -82,7 +85,10 @@ export default function HeroSpecimen() {
           </div>
         </div>
       </div>
-      <figcaption className="spec-cap">{t('landing.specimenCaption')}. {t('landing.specimenNote')}</figcaption>
+      <figcaption className="spec-cap">
+        {t('landing.specimenCaption')}. {t('landing.specimenNote')}{' '}
+        <a href={REAL_PORTFOLIO} className="spec-real">{t('landing.specimenRealLink')} →</a>
+      </figcaption>
     </figure>
   )
 }

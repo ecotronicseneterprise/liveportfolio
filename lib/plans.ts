@@ -57,7 +57,7 @@ export interface PlanMeta {
 export const PLANS: Record<PlanId, PlanMeta> = {
   free: { id: 'free', name: 'Free', tagline: 'Always free', priceNgn: null },
   basic: { id: 'basic', name: 'Basic', tagline: 'To go live', priceNgn: 15000 },
-  pro: { id: 'pro', name: 'Pro', tagline: 'For serious applicants', priceNgn: 45000 },
+  pro: { id: 'pro', name: 'Pro', tagline: 'To see who is looking, and improve', priceNgn: 45000 },
 }
 
 export const features = (status: FeatureStatus = 'available') => FEATURES.filter((f) => f.status === status)

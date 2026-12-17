@@ -18,7 +18,6 @@ import HeroSpecimen from '@/components/landing/HeroSpecimen'
 import LooksSection from '@/components/landing/LooksSection'
 import { studioFonts as landingFonts } from '@/components/blocks/looks/fonts-studio'
 import { t } from '@/lib/onboarding/t'
-import PublishedCount from '@/components/PublishedCount'
 
 const CV_EXPORT_FAQ = {
   q: 'Can I download a CV from my portfolio?',
@@ -79,15 +78,15 @@ const faqJsonLd = {
       name: 'Is LivePortfolio a good alternative to Wix for professionals?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Yes, especially if you want speed over total design control. Wix gives you a blank canvas and hours of work. LivePortfolio gives you a finished, AI-written portfolio in minutes, purpose-built for job seekers and professionals — not general websites.',
+        text: 'Yes, especially if you want speed over total design control. Wix gives you a blank canvas and hours of work. LivePortfolio gives you a finished, AI-written portfolio in minutes, built for professionals in any field who need to show their work, not for general websites.',
       },
     },
     {
       '@type': 'Question',
-      name: 'LivePortfolio vs Canva — which is better for job seekers?',
+      name: 'LivePortfolio vs Canva: which is better for a portfolio?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Canva produces beautiful PDF documents, not real websites. A Canva portfolio cannot be linked to directly, does not appear in Google search results for your name, and gives you no data on who viewed it. LivePortfolio builds an actual website with a real URL, visitor analytics, and proper SEO — better for any situation where you need to send a portfolio link.',
+        text: 'Canva produces beautiful PDF documents, not real websites. A Canva portfolio cannot be linked to directly, does not appear in Google search results for your name, and gives you no data on who viewed it. LivePortfolio builds an actual website with its own link, and on Pro you can see who is viewing it. That is better for any situation where you need to send a portfolio link.',
       },
     },
     {
@@ -95,7 +94,7 @@ const faqJsonLd = {
       name: 'Is LivePortfolio better than just using a LinkedIn profile?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'LinkedIn is where recruiters find you. LivePortfolio is what you show them once they do. A LinkedIn profile follows LinkedIn\'s layout and competes for attention within their platform. Your LivePortfolio is your own page, at your own URL, with your own branding — and it tells you when someone from a new country opens it, in real time.',
+        text: 'LinkedIn is where people find you. LivePortfolio is what you show them once they do, whether they are a recruiter, a client, your manager or an admissions panel. A LinkedIn profile follows LinkedIn\'s layout and competes for attention within their platform. Your LivePortfolio is your own page, at your own address, and on Pro it shows which countries your visitors come from and what brought them.',
       },
     },
     {
@@ -103,15 +102,15 @@ const faqJsonLd = {
       name: 'What makes LivePortfolio different from other portfolio builders?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Three things: the AI writes your portfolio copy from your CV so you start from a finished draft, not a blank page; you can see when someone from a new country opens your portfolio in real time; and it is purpose-built for tech professionals and job seekers, not general website creation.',
+        text: 'Three things: it writes your portfolio from your CV, so you start from a finished draft, not a blank page; on Pro you can see which countries your visitors come from and what brought them; and it is built for professionals in any field who need to show their work, not for general website creation.',
       },
     },
     {
       '@type': 'Question',
-      name: 'Does LivePortfolio work for Nigerian job seekers and remote workers?',
+      name: 'Does LivePortfolio work for professionals in Nigeria?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Yes — LivePortfolio is built with African tech professionals in mind. Basic is ₦15,000 for 12 months (about $10, charged in Naira), payments are accepted via Paystack, and the AI is trained to present your experience in a way that resonates with both local and international remote employers.',
+        text: 'Yes. Basic is ₦15,000 for 12 months (about $10, charged in Naira), and you pay through Paystack. Your portfolio works for local and international audiences alike.',
       },
     },
     {
@@ -132,10 +131,10 @@ const jsonLd = {
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   url: 'https://liveportfolio.site',
-  description: 'Upload your CV and we turn it into a professional portfolio website. Build your online presence and know when someone views your profile.',
+  description: 'Upload your CV or answer a few questions and get a live portfolio website. Build and preview free; pay only to publish.',
   audience: {
     '@type': 'Audience',
-    audienceType: 'Developers, designers, data scientists, product managers, freelancers, career switchers',
+    audienceType: 'Professionals in any field: employees, job seekers, freelancers and consultants, students and graduates, career switchers',
   },
 }
 
@@ -186,23 +185,23 @@ const FAQ_ITEMS: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'Is LivePortfolio a good alternative to Wix for professionals?',
-    a: 'Yes, especially if you want speed over total design control. Wix gives you a blank canvas and hours of work. LivePortfolio gives you a finished, AI-written portfolio in minutes, purpose-built for job seekers and professionals — not general websites.',
+    a: 'Yes, especially if you want speed over total design control. Wix gives you a blank canvas and hours of work. LivePortfolio gives you a finished, AI-written portfolio in minutes, built for professionals in any field who need to show their work, not for general websites.',
   },
   {
-    q: 'LivePortfolio vs Canva — which is better for job seekers?',
-    a: 'Canva produces beautiful PDF documents, not real websites. A Canva portfolio cannot be linked to directly, does not appear in Google search results for your name, and gives you no data on who viewed it. LivePortfolio builds an actual website with a real URL, visitor analytics, and proper SEO.',
+    q: 'LivePortfolio vs Canva: which is better for a portfolio?',
+    a: 'Canva produces beautiful PDF documents, not real websites. A Canva portfolio cannot be linked to directly, does not appear in Google search results for your name, and gives you no data on who viewed it. LivePortfolio builds an actual website with its own link, and on Pro you can see who is viewing it.',
   },
   {
     q: 'Is LivePortfolio better than just using a LinkedIn profile?',
-    a: 'LinkedIn is where recruiters find you. LivePortfolio is what you show them once they do. Your LivePortfolio is your own page, at your own URL — and it tells you when someone from a new country opens it, in real time.',
+    a: 'LinkedIn is where people find you. LivePortfolio is what you show them once they do, whether they are a recruiter, a client, your manager or an admissions panel. It is your own page, at your own address, and on Pro it shows which countries your visitors come from and what brought them.',
   },
   {
     q: 'What makes LivePortfolio different from other portfolio builders?',
-    a: 'Three things: the AI writes your portfolio copy from your CV so you start from a finished draft, not a blank page; you can see when someone from a new country opens your portfolio in real time; and it is purpose-built for tech professionals and job seekers, not general website creation.',
+    a: 'Three things: it writes your portfolio from your CV, so you start from a finished draft, not a blank page; on Pro you can see which countries your visitors come from and what brought them; and it is built for professionals in any field who need to show their work, not for general website creation.',
   },
   {
-    q: 'Does LivePortfolio work for Nigerian job seekers and remote workers?',
-    a: <>Yes — LivePortfolio is built with African tech professionals in mind. Plans are priced in Naira (<LocalisedPrice ngn="₦15,000 for 12 months for Basic" usd="$10" />), payments are accepted via Paystack, and the AI presents your experience in a way that resonates with both local and international remote employers.</>,
+    q: 'Does LivePortfolio work for professionals in Nigeria?',
+    a: <>Yes. Plans are priced in Naira (<LocalisedPrice ngn="₦15,000 for 12 months for Basic" usd="$10" />), and you pay through Paystack. Your portfolio works for local and international audiences alike.</>,
   },
   {
     q: 'How does the AI career score work?',
@@ -245,7 +244,6 @@ export default function LandingPage() {
               <Link href={CREATE_HREF} className="hero-cta">{t('landing.cta')}</Link>
             </div>
             <p className="hero-note">{t('landing.ctaNote')}</p>
-            <div style={{ minHeight: 24 }}><PublishedCount /></div>
           </div>
           <HeroSpecimen />
         </div>
@@ -364,13 +362,13 @@ export default function LandingPage() {
       {/* ── SEO prose — crawlable, not visually prominent ── */}
       <section className="w-full border-t border-gray-50 bg-white">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-12 lg:text-center lg:flex lg:flex-col lg:items-center">
-          <h2 className="text-sm font-semibold text-gray-600 mb-4">The fastest way to look hireable online</h2>
+          <h2 className="text-sm font-semibold text-gray-600 mb-4">A portfolio website for professionals in any field</h2>
           <p className="text-sm text-gray-600 leading-relaxed max-w-[34rem]">
             LivePortfolio helps anyone build a professional portfolio website. No design or coding skills needed.
             Upload your CV or answer a few questions, and we tell your story. Transforming your raw experience into polished, professional copy.
             Share your portfolio link on LinkedIn, via WhatsApp, in job applications, or anywhere you want to be found.
-            See when someone views your profile, what country they're from, and what brought them there.
-            Whether you are a developer, designer, engineer, product manager, or career switcher, your online presence starts here.
+            On Pro, see which countries your visitors come from and what brought them there.
+            Whether you are looking for work, winning clients, growing in your current role or applying to study, your online presence starts here.
             Free to preview. No credit card needed.
           </p>
         </div>

@@ -9,6 +9,7 @@ import { TEMPLATES } from '@/components/templates/dynamic'
 import { isTemplateId, type TemplateId } from '@/lib/plans'
 import Logo from '@/components/Logo'
 import UpgradeModal from '@/components/UpgradeModal'
+import { BILLING_COPY } from '@/lib/billing/copy'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://liveportfolio.site'
 
@@ -581,12 +582,15 @@ export default function PreviewPage() {
               </a>
             </div>
           ) : (
-            <button
-              onClick={() => setShowUpgradeModal(true)}
-              className="hidden sm:block px-4 py-2 bg-[#0A66C2] text-white text-xs font-bold rounded-full hover:bg-[#084D9A] transition-colors whitespace-nowrap"
-            >
-              Publish my portfolio →
-            </button>
+            <div className="hidden sm:flex flex-col items-end gap-1">
+              <button
+                onClick={() => setShowUpgradeModal(true)}
+                className="px-4 py-2 bg-[#0A66C2] text-white text-xs font-bold rounded-full hover:bg-[#084D9A] transition-colors whitespace-nowrap"
+              >
+                Publish my portfolio →
+              </button>
+              <p className="text-[11px] text-gray-500 whitespace-nowrap">{BILLING_COPY.shortReassurance}</p>
+            </div>
           )}
         </div>
       </div>
@@ -657,6 +661,7 @@ export default function PreviewPage() {
           >
             Publish my portfolio →
           </button>
+          <p className="mt-1.5 text-center text-xs text-gray-500">{BILLING_COPY.shortReassurance}</p>
         </div>
       )}
 

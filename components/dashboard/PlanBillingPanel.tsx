@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { formatNaira } from '@/lib/billing/copy'
+import { BILLING_COPY, formatNaira } from '@/lib/billing/copy'
 import { SUPPORT_EMAIL } from '@/lib/brand'
 import { PLANS } from '@/lib/plans'
 import { t } from '@/lib/onboarding/t'
@@ -107,11 +107,13 @@ export function PlanBillingView({ b, onPay, onRefund, onUpgrade }: {
           </p>
           <p className="mt-1 text-sm text-gray-600">{cohort.active ? t('cohort.panelNote') : t('cohort.endedBody', { price: formatNaira((PLANS.basic.priceNgn ?? 0)) })}</p>
           <div className="mt-4"><button type="button" className={btn} onClick={onPay}>{cohort.active ? t('cohort.cta') : t('cohort.endedCta')}</button></div>
+          <p className="mt-2 text-xs text-gray-600">{BILLING_COPY.shortReassurance}</p>
         </>
       ) : !paid ? (
         <>
           <p className="text-sm text-gray-700">You are on the <strong>Free</strong> plan. Your portfolio is private: only you can see it.</p>
           <div className="mt-4"><button type="button" className={btn} onClick={onPay}>Publish my portfolio</button></div>
+          <p className="mt-2 text-xs text-gray-600">{BILLING_COPY.shortReassurance}</p>
         </>
       ) : (
         <>
@@ -128,6 +130,7 @@ export function PlanBillingView({ b, onPay, onRefund, onUpgrade }: {
               <button type="button" className={btnQuiet} onClick={onUpgrade ?? onPay}>{t('billing.upgradeButton')}</button>
             )}
           </div>
+          <p className="mt-2 text-xs text-gray-600">{BILLING_COPY.shortReassurance}</p>
           {b.plan === 'basic' && <p className="mt-2 text-sm text-gray-600">{t('billing.upgradeNote', { email: SUPPORT_EMAIL })}</p>}
         </>
       )}

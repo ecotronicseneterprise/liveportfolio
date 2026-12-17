@@ -5,7 +5,7 @@ import ConsentBanner from '@/components/ConsentBanner'
 
 export const metadata: Metadata = {
   title: 'LivePortfolio — Build a professional portfolio in minutes',
-  description: 'Upload your CV and we turn it into a professional portfolio website. Know when someone views it, and update it by chatting with Claude or ChatGPT (Pro).',
+  description: 'Upload your CV or answer a few questions and get a live portfolio website, for your next job, client, promotion or application. Build and preview free; pay only to publish.',
   keywords: [
     'portfolio website',
     'professional portfolio',
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
     'data scientist portfolio',
     'product manager portfolio',
     'CV to portfolio website',
-    'hireable online',
+    'portfolio for professionals',
+    'portfolio for freelancers',
     'portfolio for job seekers',
     'Nigeria portfolio website',
-    'African tech professionals',
   ],
   metadataBase: new URL('https://liveportfolio.site'),
   // the share image comes from app/opengraph-image.tsx and app/twitter-image.tsx (the real logo)
@@ -27,15 +27,15 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'LivePortfolio — Build a professional portfolio in minutes',
-    description: 'Upload your CV and we turn it into a professional portfolio website. Know when someone views it, and update it by chatting with Claude or ChatGPT (Pro).',
+    description: 'Upload your CV or answer a few questions and get a live portfolio website, for your next job, client, promotion or application. Build and preview free; pay only to publish.',
     url: 'https://liveportfolio.site',
     siteName: 'LivePortfolio',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'LivePortfolio — Build a Portfolio That Gets You Hired',
-    description: 'Upload your CV and we tell your story. Build your online presence and see when someone from a new country opens your portfolio — in real time.',
+    title: 'LivePortfolio — Everything you have done, in one link',
+    description: 'Upload your CV or answer a few questions and get a live portfolio website. Build and preview free; pay only to publish.',
   },
 }
 

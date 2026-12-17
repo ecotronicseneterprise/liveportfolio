@@ -60,6 +60,10 @@
 .lpl #spec-journal:checked ~ .browser-window .spec-frame .spec-pane-journal,
 .lpl #spec-ledger:checked ~ .browser-window .spec-frame .spec-pane-ledger { display: block; }
 .lpl .spec-cap { font-size: 14px; color: #475569; margin: 10px 0 0 0; }
+/* A visible label on the sample itself, so nobody mistakes the invented person for a customer. */
+.lpl .spec-badge { display: inline-flex; align-items: center; margin-left: auto; padding: 4px 12px; border-radius: 999px; background: #FEF3C7; color: #78350F; font-size: 13px; font-weight: 600; align-self: center; }
+.lpl .spec-real { color: #0A66C2; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.lpl .spec-real:hover { color: #084D9A; }
 .lpl .spec-pane .topbar a { pointer-events: none; }
 
 /* Three looks section (no fonts to load: names, notes and the actual palette only) */

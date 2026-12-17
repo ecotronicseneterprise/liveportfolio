@@ -37,8 +37,10 @@ describe('landing hero specimen', () => {
     expect(html.match(/inert=""/g)).toHaveLength(3)
     expect(html).toContain(t('landing.specimenNote'))
     expect(html).toContain('class="browser-window"')
-    expect(html).toContain('Clifford Nwanna — Portfolio')
-    expect(html).toContain('liveportfolio.site/clifford-nwanna')
+    expect(html).toContain(`${t('landing.specimenName')} — Portfolio`)
+    expect(html).toContain('liveportfolio.site/yourname')
+    expect(html).toContain(t('landing.specimenBadge')) // a visible label on the sample itself
+    expect(html).toContain('href="https://liveportfolio.site/cliffordnwanna"') // and a link to a real published one
   })
 
   it('has no autoplay, carousel, gradient or script-driven motion', () => {
@@ -51,8 +53,9 @@ describe('landing hero specimen', () => {
     expect(css).toContain('prefers-reduced-motion: reduce')
   })
 
-  it('uses a contact address that is not a real person', () => {
-    expect(html).toContain('nwannachumaclifford@gmail.com')
+  it('uses contact details that belong to nobody real', () => {
+    expect(html).toContain('tobi@example.com')
+    expect(html).not.toMatch(/nwannachumaclifford|clifford-nwanna|clifford_nwanna/)
   })
 })
 

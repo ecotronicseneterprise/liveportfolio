@@ -89,7 +89,7 @@ export default function FreePortfolioWebsitePage() {
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
           <h2 className="text-sm font-bold text-[#0A66C2] tracking-widest uppercase mb-4">When you're ready to publish</h2>
           <p className="text-base text-gray-500 leading-[1.8] max-w-2xl">
-            Plans start from <LocalisedPrice ngn="₦15,000 for 12 months" usd="$10" />. That gets you a live, shareable link, hosting that just works, and real-time visitor notifications — know when someone from a new country opens your portfolio. Unlike almost every other portfolio tool, your analytics are included, not an add-on.
+            Plans start from <LocalisedPrice ngn="₦15,000 for 12 months" usd="$10" />. That gets you a live, shareable link, hosting that just works, and, on Pro, visitor analytics: which countries your visitors come from, what brought them and when.
           </p>
         </div>
       </section>

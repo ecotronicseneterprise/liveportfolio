@@ -89,7 +89,7 @@ export default function PortfolioBuilderPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl">
             {[
               'Speed — a finished, previewable portfolio in minutes, not a weekend project',
-              'Visitor analytics — know when someone from a new country opens your portfolio',
+              'Visitor analytics on Pro: country, source and timing of each visit',
               'Mobile-first templates — because most of your traffic will come from someone clicking a link on their phone',
               'A real URL — not a PDF, not a Notion doc pretending to be a website',
             ].map((item) => (

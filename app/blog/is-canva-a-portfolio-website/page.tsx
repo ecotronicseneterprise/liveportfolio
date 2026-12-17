@@ -113,7 +113,7 @@ export default function Article() {
           <strong>It produces a file, not a website.</strong> When someone asks for your portfolio, you ideally send them a link — a URL that opens in a browser, looks right on every screen size, and can be bookmarked and clicked from a LinkedIn message. A Canva portfolio is a PDF. You can share it via Google Drive, but what opens is a document viewer, not a website. It does not have its own URL. It does not show up in Google search for your name.
         </p>
         <p className="text-base text-gray-700 leading-relaxed mb-4">
-          <strong>It does not tell you who is reading it.</strong> Once you send a PDF, it disappears into someone&apos;s downloads folder. You will never know if the recruiter opened it, how long they spent on it, or whether they forwarded it to a colleague. A portfolio website can tell you all of this. LivePortfolio shows you when someone from a new country opens your portfolio — in real time.
+          <strong>It does not tell you who is reading it.</strong> Once you send a PDF, it disappears into someone&apos;s downloads folder. You will never know if the recruiter opened it, how long they spent on it, or whether they forwarded it to a colleague. A portfolio website can tell you all of this. On Pro, LivePortfolio shows which countries your visitors come from, what brought them and when.
         </p>
         <p className="text-base text-gray-700 leading-relaxed mb-8">
           <strong>It cannot be found.</strong> A Canva portfolio has no URL that Google can index. If a recruiter searches your name, your Canva document will not appear. A portfolio website at your own URL can rank for your name in search results.

@@ -111,7 +111,7 @@ export default function Article() {
         <div className="border border-gray-100 rounded-lg p-6 mb-6">
           <h3 className="text-lg font-bold text-gray-900 mb-2">LivePortfolio</h3>
           <p className="text-base text-gray-700 leading-relaxed mb-3">
-            Purpose-built for African tech professionals. Takes your CV and generates professional portfolio copy using AI — no design work required. Pricing in Naira with Paystack support. Includes real-time visitor notifications showing when someone from a new country views your portfolio — we could not find this feature in any other tool on this list. Free to build and preview before committing.
+            Built for professionals in any field. Takes your CV and generates professional portfolio copy using AI — no design work required. Pricing in Naira with Paystack support. On Pro, visitor analytics show which countries your visitors come from, what brought them and when. Free to build and preview before committing.
           </p>
           <p className="text-sm text-gray-500">
             Best for: developers, data professionals, product managers, and UX designers applying for remote or local roles who want a professional result without spending a weekend on design. Use an <a href="/portfolio-builder" className="text-[#0A66C2] underline underline-offset-2">AI portfolio builder</a> designed for this use case rather than a general website builder with portfolio templates.

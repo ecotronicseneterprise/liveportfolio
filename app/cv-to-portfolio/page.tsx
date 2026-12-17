@@ -122,7 +122,7 @@ export default function CvToPortfolioPage() {
             {[
               'A live, mobile-responsive portfolio website — not a PDF, not a static image',
               'AI-written professional copy based on your actual experience',
-              'Visitor analytics — know when someone from a new country opens your portfolio',
+              'Visitor analytics on Pro: country, source and timing of each visit',
               'A shareable link that works everywhere a CV attachment doesn\'t',
             ].map((item) => (
               <div key={item} className="flex items-start gap-3 p-5 border border-gray-100 rounded-2xl bg-white">

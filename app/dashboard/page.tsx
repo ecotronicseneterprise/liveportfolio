@@ -1441,7 +1441,7 @@ export default function DashboardPage() {
               }}>
                 <LockIcon size={16} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 13, fontWeight: 600, color: '#111827', margin: 0 }}>See who&apos;s viewing your portfolio in real time</p>
+                  <p style={{ fontSize: 13, fontWeight: 600, color: '#111827', margin: 0 }}>See who&apos;s viewing your portfolio: country, source and timing</p>
                   <p style={{ fontSize: 12, color: '#9CA3AF', margin: '2px 0 0' }}>Country, referrer source, and recent activity — Pro only</p>
                 </div>
                 <button

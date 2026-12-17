@@ -4,7 +4,7 @@ import { CREATE_HREF } from '@/lib/onboarding/entry'
 import { BILLING_COPY } from '@/lib/billing/copy'
 import PriceTag from '@/components/PriceTag'
 import Link from 'next/link'
-import { comingSoon, includedFeatures } from '@/lib/plans'
+import { PLANS, comingSoon, includedFeatures } from '@/lib/plans'
 
 // Every feature line below comes from lib/plans.ts (the single source of truth); nothing is typed here. Each card lists the plan's
 // FULL set of available features, so the lists grow Free < Basic < Pro and nothing the product does today is left out. Features that
@@ -56,18 +56,19 @@ export default function PricingSection() {
             </span>
             <p className="text-xs font-bold text-[#0A66C2] uppercase tracking-widest mb-2">Basic</p>
             <PriceTag plan="basic" variant="section" />
-            <p className="text-sm text-gray-600 mb-5">For job seekers</p>
+            <p className="text-sm text-gray-600 mb-5">{PLANS.basic.tagline}</p>
             <ul className={list}><Features plan="basic" tick="text-[#0A66C2]" /></ul>
             <Link href={CREATE_HREF} className={`${cta} border-2 border-[#0A66C2] bg-[#0A66C2] text-white hover:bg-[#084D9A] hover:border-[#084D9A]`}>
               Get started →
             </Link>
+            <p className="mt-2 text-center text-xs text-gray-600">{BILLING_COPY.shortReassurance}</p>
           </div>
 
           {/* PRO */}
           <div className={`${card} border-gray-200`}>
             <p className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-2">Pro</p>
             <PriceTag plan="pro" variant="section" />
-            <p className="text-sm text-gray-600 mb-5">For serious applicants</p>
+            <p className="text-sm text-gray-600 mb-5">{PLANS.pro.tagline}</p>
             <ul className={`${list} mb-4`}>
               <Features plan="pro" tick="text-[#0A66C2]" />
             </ul>
@@ -88,6 +89,7 @@ export default function PricingSection() {
             <Link href={CREATE_HREF} className={`${cta} border-2 border-gray-200 text-gray-700 hover:border-gray-300`}>
               Go Pro →
             </Link>
+            <p className="mt-2 text-center text-xs text-gray-600">{BILLING_COPY.shortReassurance}</p>
           </div>
 
         </div>
