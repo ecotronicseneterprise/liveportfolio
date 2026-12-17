@@ -1,6 +1,8 @@
 # LivePortfolio
 
-Turn your CV into a professional portfolio website, publish it at `yourname.liveportfolio.site`, and (on Pro) keep it up to date by chatting with Claude or ChatGPT.
+When someone asks what you do, send them one link. LivePortfolio creates a professional portfolio for you from what you already have (your CV or a few answers), for anyone without one: people looking for work, freelancers, consultants, employees, graduates, creatives and business owners. Build and preview it free, publish it at `liveportfolio.site/yourname`, and (on Pro) keep it up to date by chatting with Claude or ChatGPT.
+
+What the product says about itself lives in one file, `lib/copy/positioning.ts`; see `docs/positioning-rewrite-plan.md`.
 
 Live: [liveportfolio.site](https://liveportfolio.site) · Docs: [liveportfolio.site/docs](https://liveportfolio.site/docs) · Connect your AI: [liveportfolio.site/connect](https://liveportfolio.site/connect)
 

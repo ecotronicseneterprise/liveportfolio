@@ -12,7 +12,8 @@ renders in the browser, and a paid plan publishes the portfolio at slug.liveport
 **Hosting:** Vercel, project `liveportfolio` (team `cliffords-projects-0027534f`). Push to `main` is the production deploy; `dev` builds a preview. Preview and local both use the PRODUCTION Supabase.  
 **Local port:** 3101 (never 3000: another app uses it)  
 **Stack:** Next.js 15, TypeScript, Supabase (DB, Auth, Storage), OpenAI through `lib/llm`, Paystack, Resend, IPinfo, Vercel  
-**Plans:** Free (edit privately, 3 templates), Basic (publish), Pro (all 10 templates, analytics, QR, weekly score). Source of truth: `lib/plans.ts`.  
+**Plans:** Free (edit privately, 3 templates), Basic (publish), Pro (all 10 templates, analytics, QR, weekly score). Source of truth: `lib/plans.ts`.
+**Positioning:** what LivePortfolio says about itself lives in ONE file, `lib/copy/positioning.ts` (headline, value line, meta, use cases, steps, share line). Every page, meta tag, JSON-LD block, OG image, e-mail, `/llms.txt` and the MCP server description read from it; never type a positioning sentence anywhere else. `tests/positioning-banned.test.ts` fails the build if any phrase in `BANNED_PHRASES` (job-seeker-only or generic-builder wording) appears. Plan and proof: `docs/positioning-rewrite-plan.md`.  
 **Plan docs:** `docs/final-steps-plan.md` (current order of work), `docs/mcp-and-roadmap-plan.md`, `docs/agent-spike-plan.md`, `docs/legal-review.md`.  
 **Legacy:** the VPS, Caddy, PM2 and GitHub Actions deploy sections further down are from before the move to Vercel (kept for reference, not verified).
 
@@ -946,28 +947,31 @@ Every template must pass: screenshot looks like Framer showcase, iPhone SE
 
 ## Pricing
 
+Source of truth: `lib/plans.ts` (display and features) and `lib/billing/prices.ts` (what is charged). As of December 2026:
+
 | Plan | Price | Key features |
 |------|-------|-------------|
-| Launch | $9 one-time | Permanent hosting, both templates, watermark removed |
-| Professional | $19 one-time | Everything + custom domain support |
+| Free | ₦0 | Build, edit and preview privately; 3 designs; PDF CV |
+| Basic | ₦15,000 for 12 months | Publish at liveportfolio.site/yourname |
+| Pro | ₦45,000 for 12 months | All 10 designs, no badge, visitor analytics, QR code, weekly career insights, Word CV, editing from Claude or ChatGPT |
 
-$300/month target = 16 Professional sales/month.
+One payment, no automatic renewal, 7-day refund guarantee. No custom domains.
 
 ---
 
 ## Business Context
 
 This is a solo product by Clifford Nwanna (Ecotronics Enterprise, Lagos Nigeria).
-Target market: African tech professionals and career switchers who need a professional
-portfolio to get hired for remote jobs.
+Target market: anyone without a portfolio, starting in Nigeria and Africa: people looking for work, freelancers and
+consultants, employees growing in their careers, graduates, creatives and business owners.
 
 **The product sells confidence and identity transformation, not a website.**
 The preview screen is the sales page. The emotional moment is when the user sees
 their name and projects transformed professionally.
 
-Positioning: "The fastest way to look hireable online."
-Never say: "AI portfolio builder", "website builder", "portfolio generator".
+Positioning (owner, December 2026): LivePortfolio isn't just a tool for building a portfolio. It's a way to show people what you do, what you've achieved and what you're capable of, without having to explain everything from scratch: a professional portfolio created for you from what you already have (your CV or a few answers). It is for anyone without a portfolio; job hunting is one use, not the identity. Headline: "When someone asks what you do, send them one link." The words live in `lib/copy/positioning.ts`.
+Never say: "AI portfolio builder", "website builder", "portfolio generator", "hireable", "fastest way", "for job seekers", "for tech talent".
 
 The email list of non-paying users is a long-term business asset.
 Target: 10,000 subscribers within 18 months.
-Every subscriber is a high-intent African tech professional.
+Every subscriber is someone who wants to show their work.

@@ -1,5 +1,7 @@
 # Live status
 
+What LivePortfolio is (the wording every page uses, from `lib/copy/positioning.ts`): a way to show people what you do, what you have achieved and what you are capable of, in one link, without explaining everything from scratch. The portfolio is created for the person from their CV or a few answers; it is for anyone without a portfolio, and job hunting is one use among several. Free to build and preview; Basic (₦15,000) or Pro (₦45,000) to publish, one payment for 12 months.
+
 Built from git and `vercel env ls` (names only; Vercel will not show Sensitive values), not from memory. **Update this file at every merge to `main`.**
 Refresh with: `git fetch && git log --oneline --first-parent -5 origin/main && git log --oneline origin/main..origin/dev` and `vercel env ls production --project liveportfolio --scope cliffords-projects-0027534f`, then check `https://liveportfolio.site/api/flags` (its `commit` must equal the merge commit).
 
