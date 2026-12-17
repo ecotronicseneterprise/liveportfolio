@@ -6,6 +6,8 @@ import LandingNav from '@/components/LandingNav'
 import PricingSection from '@/components/PricingSection'
 import ContactLinks from '@/components/ContactLinks'
 import { studioFonts as landingFonts } from '@/components/blocks/looks/fonts-studio'
+// The .lpl font rules live here; without this import the page falls back to the browser's serif.
+import '@/components/landing/landing.css'
 import { PLANS, includedFeatures } from '@/lib/plans'
 import { BRAND, PRICING_LEDE, SITE_URL, VALUE } from '@/lib/copy/positioning'
 
