@@ -14,6 +14,9 @@ export const DISPOSABLE_DOMAINS: ReadonlySet<string> = new Set([
   'yopmail.net', 'cool.fr.nf', 'jetable.fr.nf', 'mvrht.net', 'emltmp.com', 'tmpmail.org', 'tmpmail.net', 'tmails.net',
   'fexbox.org', 'inboxkitten.com', 'linshiyouxiang.net', 'mailto.plus', 'rover.info', 'chitthi.in', 'firemailbox.club',
   'vomoto.com', 'tmpeml.com', 'minuteinbox.com', 'mail7.io', 'mailbox.in.ua', 'zetmail.com', 'spamdecoy.net',
+  // Seen in LivePortfolio's own sign-ups (reported by the owner, December 2026)
+  'necub.com', 'bankours.com', 'gotypes.com', 'gmeenramy.com', 'linuzer.com', 'jobkeeping.com', 'epaiy.com', 'nullbox.asia',
+  '37xiao.com', 'hopefunder.com',
 ])
 
 /** The domain part of an address, lower case, or '' when there is none. */

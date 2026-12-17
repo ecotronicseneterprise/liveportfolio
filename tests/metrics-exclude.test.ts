@@ -80,3 +80,10 @@ describe('loadPopulation', () => {
     await expect(loadPopulation(fakeDb({ users: { error: true } }))).rejects.toThrow(/users read failed/)
   })
 })
+
+describe('throwaway domains seen in our own sign-ups', () => {
+  it('blocks all ten the owner reported', () => {
+    for (const d of ['necub.com', 'bankours.com', 'gotypes.com', 'gmeenramy.com', 'linuzer.com', 'jobkeeping.com', 'epaiy.com', 'nullbox.asia', '37xiao.com', 'hopefunder.com'])
+      expect(isDisposableEmail(`someone@${d}`)).toBe(true)
+  })
+})
