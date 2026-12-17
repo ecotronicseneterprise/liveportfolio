@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase'
 import { DOC_PAGES } from '@/lib/docs/pages'
 import { CONNECT_CLIENTS } from '@/lib/docs/connect'
 import { ROLE_PAGES } from '@/lib/seo/roles'
+import { isNoindexSlug } from '@/lib/seo/noindex'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://liveportfolio.site'
@@ -178,7 +179,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .neq('plan', 'unpublished')
       .not('slug', 'is', null)
 
-    const portfolioPages: MetadataRoute.Sitemap = (users || []).map((u) => ({
+    const portfolioPages: MetadataRoute.Sitemap = (users || []).filter((u) => !isNoindexSlug(u.slug)).map((u) => ({
       url: `${appUrl}/${u.slug}`,
       lastModified: u.published_at ? new Date(u.published_at) : new Date(),
       changeFrequency: 'monthly' as const,

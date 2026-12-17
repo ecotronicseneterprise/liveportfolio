@@ -1,4 +1,5 @@
 import { deriveKeywords, deriveSeo } from '@/lib/portfolio/derive'
+import { isNoindexSlug } from '@/lib/seo/noindex'
 import React from 'react'
 import { safeJsonLd } from '@/lib/json-ld'
 import { notFound } from 'next/navigation'
@@ -66,6 +67,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: canonicalUrl,
     },
+    // demo and internal test pages stay reachable but out of search engines (lib/seo/noindex.ts)
+    ...(isNoindexSlug(slug) ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
       title: portfolio.seo_title,
       description: portfolio.seo_description,
