@@ -6,9 +6,21 @@ import { portfolioIntelligence } from '@/lib/dashboard/intelligence'
 import type { MUser } from '@/lib/metrics/population'
 
 export type BuiltPortfolio = { user_id: string; content: Partial<PortfolioContent> | null; created_at: string | null }
-export type BuiltNotLiveRow = { first_name: string; email: string; slug: string; score: number; missing_1: string; missing_2: string }
+export type BuiltNotLiveRow = { user_id: string; first_name: string; email: string; slug: string; score: number; has_content: 'yes' | 'no'; missing_1: string; missing_2: string }
 
-export const CSV_COLUMNS: (keyof BuiltNotLiveRow)[] = ['first_name', 'email', 'slug', 'score', 'missing_1', 'missing_2']
+export const CSV_COLUMNS: (keyof BuiltNotLiveRow)[] = ['user_id', 'first_name', 'email', 'slug', 'score', 'has_content', 'missing_1', 'missing_2']
+
+const filled = (v: unknown) => typeof v === 'string' && v.trim() !== ''
+const listed = (v: unknown) => Array.isArray(v) && v.length > 0
+
+/**
+ * The grant rule, the same one docs/founding-grant.md checks in SQL: a name, a role and at least one section with something in it
+ * (about, projects, experience, education or skills). A Founding Pro grant publishes the page, so an empty portfolio never gets one.
+ */
+export function hasRealContent(c: Partial<PortfolioContent> | null | undefined): boolean {
+  if (!c) return false
+  return filled(c.name) && filled(c.role) && (filled(c.about) || listed(c.projects) || listed(c.experience) || listed(c.education) || listed(c.skills))
+}
 
 /** First word of the name on the portfolio; blank rather than a guess when there is none. */
 export function firstName(name: string | null | undefined): string {
@@ -33,10 +45,12 @@ export function builtNotLive(users: MUser[], portfolios: BuiltPortfolio[]): Buil
     const content = p.content ?? {}
     const q = portfolioIntelligence(content)
     rows.push({
+      user_id: u.id,
       first_name: firstName(content.name),
       email: u.email,
       slug: u.slug ?? '',
       score: q.score,
+      has_content: hasRealContent(p.content) ? 'yes' : 'no',
       missing_1: q.improvements[0]?.title ?? '',
       missing_2: q.improvements[1]?.title ?? '',
     })
