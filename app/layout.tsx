@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     'portfolio for professionals',
     'Nigeria portfolio website',
   ],
-  metadataBase: new URL(SITE_URL),
+  metadataBase: new URL('https://liveportfolio.site'),
   // the share image comes from app/opengraph-image.tsx and app/twitter-image.tsx (the real logo)
   icons: {
     icon: '/logo.svg',
