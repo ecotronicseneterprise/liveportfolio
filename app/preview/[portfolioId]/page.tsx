@@ -10,6 +10,7 @@ import { isTemplateId, type TemplateId } from '@/lib/plans'
 import Logo from '@/components/Logo'
 import UpgradeModal from '@/components/UpgradeModal'
 import { BILLING_COPY } from '@/lib/billing/copy'
+import { track } from '@/lib/track'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://liveportfolio.site'
 
@@ -584,7 +585,7 @@ export default function PreviewPage() {
           ) : (
             <div className="hidden sm:flex flex-col items-end gap-1">
               <button
-                onClick={() => setShowUpgradeModal(true)}
+                onClick={() => { track('publish_click', { surface: 'preview' }); setShowUpgradeModal(true) }}
                 className="px-4 py-2 bg-[#0A66C2] text-white text-xs font-bold rounded-full hover:bg-[#084D9A] transition-colors whitespace-nowrap"
               >
                 Publish my portfolio →
@@ -656,7 +657,7 @@ export default function PreviewPage() {
       {!isPaid && (
         <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 p-4 sm:hidden" style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}>
           <button
-            onClick={() => setShowUpgradeModal(true)}
+            onClick={() => { track('publish_click', { surface: 'preview' }); setShowUpgradeModal(true) }}
             className="w-full py-3 bg-[#0A66C2] text-white text-sm font-bold rounded-full hover:bg-[#084D9A] transition-colors"
           >
             Publish my portfolio →

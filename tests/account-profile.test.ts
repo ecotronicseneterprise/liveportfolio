@@ -11,13 +11,14 @@ const h = vi.hoisted(() => ({
 
 vi.mock('@/lib/supabase', () => {
   const admin = {
-    from: () => {
+    from: (table: string) => {
       let filter: [string, unknown] | null = null
       const q = {
         select: () => q,
         eq: (col: string, val: unknown) => { filter = [col, val]; return q },
         maybeSingle: async () => ({ data: h.rows.find((r) => !filter || r[filter[0]] === filter[1]) ?? null, error: null }),
         insert: async (row: Record<string, unknown>) => {
+          if (table !== 'users') return { error: null } // e.g. product_events: not part of these checks
           h.inserts.push(row)
           if (h.insertError) return { error: h.insertError }
           h.rows.push(row)

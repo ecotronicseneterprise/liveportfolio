@@ -7,6 +7,7 @@ import { ConnectorResult, ImportError, LIMITS } from '@/lib/connectors/types'
 import { parseExcludeList } from '@/lib/connectors/safe-url'
 import { guardLlmRoute } from '@/lib/onboarding/llm-guard'
 import { importRequest } from '@/lib/connectors/telemetry'
+import { logEvent } from '@/lib/events'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 150
@@ -102,6 +103,7 @@ export async function POST(req: NextRequest) {
 
   const { draft, provenance, warnings } = mergeResults(results)
   const extraction = results.find((result) => result.extraction)?.extraction
+  if (guard.mode === 'user') await logEvent('cv_upload', guard.userId, { source: file instanceof File && file.size > 0 ? 'file' : typeof text === 'string' && text.trim() ? 'text' : 'github' })
   return NextResponse.json({ draft, provenance, warnings, errors, extraction })
   })
 }

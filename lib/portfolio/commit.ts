@@ -10,6 +10,7 @@ import { revalidatePath } from 'next/cache'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { calculateHealthScore, deriveSeo } from './derive'
+import { logEvent } from '@/lib/events'
 import type { PortfolioState } from './ops'
 
 export type RevisionSource = 'dashboard' | 'assistant' | 'restore'
@@ -79,6 +80,7 @@ export async function commitState(
   // 3. keep the newest KEEP_REVISIONS, then bust the public page cache
   if (revisions) await prune(admin, current.id)
   await bust(admin, current.user_id)
+  if (opts.source !== 'restore') await logEvent('edit', current.user_id, { source: opts.source })
   return { ok: true, updated_at: (row as { updated_at: string }).updated_at, health_score: (row as { health_score: number }).health_score, edit_count, revision_id: revisionId, revisions }
 }
 

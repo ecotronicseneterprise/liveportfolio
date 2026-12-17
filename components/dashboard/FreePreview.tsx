@@ -10,6 +10,7 @@ import { TEMPLATE_LABEL } from '@/components/templates/dynamic'
 import { LockIcon, CheckIcon } from '@/components/onboarding/ui/icons'
 import { ALL_TEMPLATES, PLANS, PRO_TEMPLATES, comingSoon, isProTemplate, type PlanId, type TemplateId } from '@/lib/plans'
 import { BILLING_COPY, formatNaira } from '@/lib/billing/copy'
+import { track } from '@/lib/track'
 import { t } from '@/lib/onboarding/t'
 
 const NUDGE_KEY = 'lp_tiles_nudged'
@@ -171,7 +172,7 @@ export default function FreePreview({ content, plan, slug, liveUrl, previewId, s
           <>
             <button
               type="button"
-              onClick={onPublish}
+              onClick={() => { track('publish_click', { surface: 'dashboard_preview' }); onPublish() }}
               className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-[#0A66C2] px-6 text-base font-semibold text-white hover:bg-[#084D9A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A66C2] focus-visible:ring-offset-2"
             >
               {t('freeSplit.publish')}

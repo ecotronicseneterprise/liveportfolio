@@ -38,7 +38,7 @@ export default function PrivacyPage() {
       </nav>
 
       <div className="max-w-3xl mx-auto px-5 py-16">
-        <p className="text-sm text-gray-500 mb-2">Last updated: October 2026</p>
+        <p className="text-sm text-gray-500 mb-2">Last updated: December 2026</p>
         <h1 className="text-3xl font-bold text-gray-900 mb-10">Privacy Policy</h1>
 
         <div className="prose prose-gray max-w-none space-y-8 text-sm leading-relaxed text-gray-600">
@@ -62,6 +62,7 @@ export default function PrivacyPage() {
               <li><strong>Portfolio content:</strong> your name, role, biography, work experience, projects, skills, links and the images you upload (photo, project pictures).</li>
               <li><strong>Visits to your published portfolio:</strong> when someone opens a published portfolio we record the time, the page they came from, their country and, where it can be worked out, the organisation their network belongs to. The visitor&apos;s IP address is sent to IPinfo (see section 5) to look this up, and is stored only as a short hash, never as the address itself. These figures are shown to the portfolio owner on a paid plan.</li>
               <li><strong>Payment records:</strong> transaction reference, plan and amount. Card numbers are handled entirely by Paystack and never reach us.</li>
+              <li><strong>Product steps:</strong> we record which steps your account completes (for example: account created, CV uploaded, portfolio generated, edited, plan page seen, payment started or completed), with the time and a few labels such as the plan chosen. We never store your CV or portfolio text with these records, and they are kept on our own database, not shared with an analytics company. We use them only to see where people get stuck and improve the product; they are deleted with your account.</li>
               <li><strong>Technical logs:</strong> our hosting provider (Vercel) keeps standard request logs, including IP addresses, for security and operation.</li>
             </ul>
           </section>
@@ -74,6 +75,7 @@ export default function PrivacyPage() {
               <li>To process your payment via Paystack</li>
               <li>To send transactional emails (portfolio live confirmation, password reset)</li>
               <li>To show you who has viewed your portfolio, where your plan includes it</li>
+              <li>To see which steps people complete and where they get stuck, so we can improve the product (product steps, above)</li>
               <li>If you accept analytics cookies: to count visits to liveportfolio.site and improve it</li>
             </ul>
             <p className="mt-3">We do not use your data for advertising or profiling.</p>

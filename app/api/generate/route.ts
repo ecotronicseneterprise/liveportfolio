@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import OpenAI from 'openai'
+import { logEvent } from '@/lib/events'
 import { SYSTEM_PROMPT, buildGenerationPrompt } from '@/lib/prompts'
 import { resolveModel, paramsFor } from '@/lib/llm/model'
 import { layoutForTemplate, recommend } from '@/lib/blocks/presets'
@@ -325,6 +326,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Failed to save portfolio' }, { status: 500 })
   }
 
+  await logEvent('generate', user.id)
   return NextResponse.json({ portfolio_id: portfolio.id, preview_ready: true })
 }
 

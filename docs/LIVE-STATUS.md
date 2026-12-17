@@ -150,5 +150,6 @@ Preview differs from Production in two ways: `LLM_MODEL` is set there (the Luna 
 | `usage_events` | import limits | run (per owner) |
 | `portfolio_revisions` | History and undo | run (per owner) |
 | `payment_intents` | **the checkout** | run (confirmed present on 2026-10-25 by an anonymous probe that is refused access, as designed) |
+| `product_events` | funnel events and the daily report's funnel (new on `dev`) | **not run yet**: `supabase/manual/20261217100000_product_events.sql` (rollback in `supabase/rollbacks/`). Safe to run before the merge; without it nothing is recorded and nothing breaks. |
 
 Check with: `select to_regclass('public.usage_events'), to_regclass('public.portfolio_revisions'), to_regclass('public.payment_intents');` (each must be non-null).

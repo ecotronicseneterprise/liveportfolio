@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { BILLING_COPY, formatNaira } from '@/lib/billing/copy'
+import { track } from '@/lib/track'
 import { SUPPORT_EMAIL } from '@/lib/brand'
 import { PLANS } from '@/lib/plans'
 import { t } from '@/lib/onboarding/t'
@@ -112,7 +113,7 @@ export function PlanBillingView({ b, onPay, onRefund, onUpgrade }: {
       ) : !paid ? (
         <>
           <p className="text-sm text-gray-700">You are on the <strong>Free</strong> plan. Your portfolio is private: only you can see it.</p>
-          <div className="mt-4"><button type="button" className={btn} onClick={onPay}>Publish my portfolio</button></div>
+          <div className="mt-4"><button type="button" className={btn} onClick={() => { track('publish_click', { surface: 'billing_panel' }); onPay() }}>Publish my portfolio</button></div>
           <p className="mt-2 text-xs text-gray-600">{BILLING_COPY.shortReassurance}</p>
         </>
       ) : (

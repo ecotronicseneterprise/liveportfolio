@@ -3,6 +3,7 @@ import { importDocument } from '@/lib/connectors/document'
 import { ImportError, LIMITS } from '@/lib/connectors/types'
 import { guardLlmRoute } from '@/lib/onboarding/llm-guard'
 import { importRequest } from '@/lib/connectors/telemetry'
+import { logEvent } from '@/lib/events'
 
 export const maxDuration = 150
 
@@ -58,6 +59,7 @@ export async function POST(req: NextRequest) {
     const nameField = formData.get('name')
     const names = typeof nameField === 'string' && nameField.trim() ? [nameField.trim().slice(0, 80)] : undefined
     const { profile, warnings, provenance, extraction } = await importDocument({ buffer: Buffer.from(await file.arrayBuffer()) }, { names, requestId })
+    if (guard.mode === 'user') await logEvent('cv_upload', guard.userId, { source: 'file' })
 
     return NextResponse.json({
       name: profile.name ?? null,

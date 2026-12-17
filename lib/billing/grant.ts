@@ -4,6 +4,7 @@
 import { revalidatePath } from 'next/cache'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendEmail, emailTemplates } from '@/lib/email'
+import { logEvent } from '@/lib/events'
 
 export type Plan = 'basic' | 'pro'
 export type Admin = ReturnType<typeof getSupabaseAdmin>
@@ -214,5 +215,6 @@ export async function grantIntent(supabaseAdmin: Admin, intent: IntentForGrant):
   revalidatePath(`/portfolio/${user.slug}`)
   revalidatePath(`/${user.slug}`)
   if (result === 'applied') await notifyLive(user)
+  await logEvent('pay_success', user.id, { tier: intent.tier, outcome: result === 'applied' ? 'new' : 'renewal' }) // measurement only; never throws
   return result === 'skipped' ? 'renewed' : result
 }

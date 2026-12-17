@@ -4,6 +4,7 @@ import { getUserFromRequest } from '@/lib/server-auth'
 import { CURRENCY, PRICES_KOBO, isTier } from '@/lib/billing/prices'
 import { initializeTransaction } from '@/lib/billing/paystack'
 import { INTENT_TTL_MS, MAX_INTENTS_PER_HOUR, newReference } from '@/lib/billing/intents'
+import { logEvent } from '@/lib/events'
 
 export const dynamic = 'force-dynamic'
 
@@ -95,5 +96,6 @@ export async function POST(req: NextRequest) {
   }
   await admin.from('payment_intents').update({ access_code: init.accessCode }).eq('id', intentId)
 
+  await logEvent('pay_start', user.id, { tier })
   return NextResponse.json({ authorization_url: init.authorizationUrl, reference })
 }

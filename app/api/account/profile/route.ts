@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin, getSupabaseClient } from '@/lib/supabase'
 import { checkSlugShape } from '@/lib/slug'
 import { normalizeReferral } from '@/lib/partners'
+import { logEvent } from '@/lib/events'
 
 export const dynamic = 'force-dynamic'
 
@@ -84,5 +85,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'server_error' }, { status: 500 })
   }
 
+  await logEvent('account_created', user.id, { source: referral ? 'referral' : 'direct' })
   return NextResponse.json({ slug: shape.slug, created: true, referral_applied: !!referral }, { status: 201 })
 }

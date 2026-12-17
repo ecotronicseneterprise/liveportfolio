@@ -7,6 +7,7 @@ import { BILLING_COPY } from '@/lib/billing/copy'
 import { SUPPORT_EMAIL } from '@/lib/brand'
 import PriceTag from '@/components/PriceTag'
 import { t } from '@/lib/onboarding/t'
+import { track } from '@/lib/track'
 
 interface UpgradeModalProps {
   isOpen: boolean
@@ -52,10 +53,11 @@ export default function UpgradeModal({ isOpen, onClose, template, proOnly = fals
   useEffect(() => {
     if (!isOpen) return
     setError(null)
+    track('paywall_view', { surface: proOnly ? 'upgrade' : 'publish' })
     if (typeof window.gtag !== 'undefined') {
       window.gtag('event', 'begin_checkout', { currency: 'NGN', value: 15000, items: [{ item_name: 'basic', item_category: 'plan' }] })
     }
-  }, [isOpen])
+  }, [isOpen, proOnly])
 
   if (!isOpen) return null
 
