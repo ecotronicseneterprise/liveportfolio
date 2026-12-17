@@ -9,6 +9,7 @@ import { CREATE_HREF } from '@/lib/onboarding/entry'
 import { safeJsonLd } from '@/lib/json-ld'
 import { SAMPLE_PEOPLE } from '@/lib/blocks/sample'
 import { ROLE_PAGES, ROLE_SLUGS, roleBySlug } from '@/lib/seo/roles'
+import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 const SITE = 'https://liveportfolio.site'
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ role: str
     title: page.title,
     description: page.description,
     alternates: { canonical: url },
-    openGraph: { title: page.title, description: page.description, url, type: 'website' },
+    openGraph: { images: [SITE_OG_IMAGE], title: page.title, description: page.description, url, type: 'website' },
   }
 }
 

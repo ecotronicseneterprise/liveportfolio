@@ -6,12 +6,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import LandingNav from '@/components/LandingNav'
 import ContactLinks from '@/components/ContactLinks'
+import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 export const metadata: Metadata = {
   title: { absolute: 'CV to Portfolio Website: Created for You From Your CV | LivePortfolio' },
   description: 'Turn your CV into a professional portfolio website, created for you, with one link to share. Free to build and preview; no credit card needed.',
   alternates: { canonical: 'https://liveportfolio.site/cv-to-portfolio' },
-  openGraph: {
+  openGraph: { images: [SITE_OG_IMAGE],
     title: 'CV to Portfolio Website: Created for You From Your CV',
     description: 'Turn your CV into a professional portfolio website with one link to share. Free to build and preview.',
     url: 'https://liveportfolio.site/cv-to-portfolio',

@@ -2,6 +2,7 @@ import { CREATE_HREF } from '@/lib/onboarding/entry'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import CookieSettingsLink from '@/components/CookieSettingsLink'
+import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 // LEGAL REVIEW REQUIRED before relying on this text. Drafted from what the code actually does. docs/legal-review.md lists the
 // claims a lawyer must check: consent rules by region, the data-location and retention statements, the OpenAI statements, and
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://liveportfolio.site/privacy',
   },
-  openGraph: {
+  openGraph: { images: [SITE_OG_IMAGE],
     title: 'Privacy Policy — LivePortfolio',
     siteName: 'LivePortfolio',
     url: 'https://liveportfolio.site/privacy',

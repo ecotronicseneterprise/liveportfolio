@@ -10,6 +10,7 @@ import { studioFonts as landingFonts } from '@/components/blocks/looks/fonts-stu
 import '@/components/landing/landing.css'
 import { PLANS, includedFeatures } from '@/lib/plans'
 import { BRAND, PRICING_LEDE, SITE_URL, VALUE } from '@/lib/copy/positioning'
+import { SITE_OG_IMAGE, SITE_TWITTER_IMAGE } from '@/lib/seo/og'
 
 const title = `Pricing: free to build, pay only to publish | ${BRAND}`
 const description = `Free to build and preview. Basic ₦${PLANS.basic.priceNgn?.toLocaleString('en-NG')} or Pro ₦${PLANS.pro.priceNgn?.toLocaleString('en-NG')}, one payment for 12 months. No automatic renewal.`
@@ -18,8 +19,8 @@ export const metadata: Metadata = {
   title: { absolute: title },
   description,
   alternates: { canonical: `${SITE_URL}/pricing` },
-  openGraph: { title, description, url: `${SITE_URL}/pricing`, type: 'website' },
-  twitter: { card: 'summary_large_image', title, description },
+  openGraph: { images: [SITE_OG_IMAGE], title, description, url: `${SITE_URL}/pricing`, type: 'website' },
+  twitter: { images: [SITE_TWITTER_IMAGE], card: 'summary_large_image', title, description },
 }
 
 const offersJsonLd = {

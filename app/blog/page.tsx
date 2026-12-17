@@ -3,11 +3,12 @@ import { withSrc } from '@/lib/copy/links'
 import { CTA, FINAL_TITLE } from '@/lib/copy/positioning'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { SITE_OG_IMAGE, SITE_TWITTER_IMAGE } from '@/lib/seo/og'
 
 export const metadata: Metadata = {
   title: 'Blog: guides to showing what you do | LivePortfolio',
   description: 'Practical guides on portfolios: what to include, how to show your work, and how to use one for a job, clients, a promotion or an application.',
-  openGraph: {
+  openGraph: { images: [SITE_OG_IMAGE],
     title: 'Blog: guides to showing what you do | LivePortfolio',
     description: 'Practical guides on portfolios: what to include and how to show your work.',
     url: 'https://liveportfolio.site/blog',
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://liveportfolio.site/blog',
   },
-  twitter: {
+  twitter: { images: [SITE_TWITTER_IMAGE],
     card: 'summary_large_image',
     title: 'Blog: guides to showing what you do | LivePortfolio',
     description: 'Practical guides on portfolios: what to include and how to show your work.',

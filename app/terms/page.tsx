@@ -3,6 +3,7 @@ import CookieSettingsLink from '@/components/CookieSettingsLink'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SUPPORT_EMAIL } from '@/lib/brand'
+import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 export const metadata: Metadata = {
   title: 'Terms of Service — LivePortfolio',
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://liveportfolio.site/terms',
   },
-  openGraph: {
+  openGraph: { images: [SITE_OG_IMAGE],
     title: 'Terms of Service — LivePortfolio',
     siteName: 'LivePortfolio',
   },

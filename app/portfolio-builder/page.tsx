@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import LandingNav from '@/components/LandingNav'
 import ContactLinks from '@/components/ContactLinks'
+import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 export const metadata: Metadata = {
   // SEO page: 'AI portfolio builder' and 'portfolio generator' are what people search for, so they are allowed here (see
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description: 'An AI portfolio builder that starts from your CV or a few answers, not a blank canvas. Edit it, preview it free, publish one link when ready.',
   keywords: ['AI portfolio builder', 'portfolio generator', 'portfolio builder', 'CV to portfolio', 'portfolio website'],
   alternates: { canonical: 'https://liveportfolio.site/portfolio-builder' },
-  openGraph: {
+  openGraph: { images: [SITE_OG_IMAGE],
     title: 'AI Portfolio Builder: Start From Your CV',
     description: 'Start from your CV or a few answers, not a blank page. No design skills needed.',
     url: 'https://liveportfolio.site/portfolio-builder',

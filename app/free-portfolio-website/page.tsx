@@ -8,12 +8,13 @@ import Link from 'next/link'
 import LandingNav from '@/components/LandingNav'
 import ContactLinks from '@/components/ContactLinks'
 import LocalisedPrice from '@/components/LocalisedPrice'
+import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 export const metadata: Metadata = {
   title: 'Build a Free Portfolio Website — Publish When You\'re Ready | LivePortfolio',
   description: 'Build and preview your portfolio website completely free. No credit card, no time limit on trying it. Pay only when you\'re ready to publish it live.',
   alternates: { canonical: 'https://liveportfolio.site/free-portfolio-website' },
-  openGraph: {
+  openGraph: { images: [SITE_OG_IMAGE],
     title: 'Free Portfolio Website Builder | LivePortfolio',
     description: 'Build and preview completely free. Pay only when you\'re ready to publish.',
     url: 'https://liveportfolio.site/free-portfolio-website',

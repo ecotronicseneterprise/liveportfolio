@@ -6,6 +6,7 @@ import CookieSettingsLink from '@/components/CookieSettingsLink'
 import { CREATE_HREF } from '@/lib/onboarding/entry'
 import { safeJsonLd } from '@/lib/json-ld'
 import { ROLE_PAGES } from '@/lib/seo/roles'
+import { SITE_OG_IMAGE } from '@/lib/seo/og'
 
 const SITE = 'https://liveportfolio.site'
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   title: 'Portfolio Websites by Profession: What to Show and How | LivePortfolio',
   description: 'Guides for building a portfolio website in your profession: developers, designers, analysts, accountants, nurses, doctors, graduates and more. Build and preview free.',
   alternates: { canonical: `${SITE}/portfolio-for` },
-  openGraph: {
+  openGraph: { images: [SITE_OG_IMAGE],
     title: 'Portfolio Websites by Profession | LivePortfolio',
     description: 'What to show on your portfolio, by profession. Build and preview free.',
     url: `${SITE}/portfolio-for`,
