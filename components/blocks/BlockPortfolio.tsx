@@ -25,14 +25,16 @@ export interface BlockPortfolioProps {
   credit?: boolean
   /** Where the "Built with" line leads (the page adds source tracking). Without it the line is plain text. */
   creditHref?: string
+  /** Render the name as the page's H1 (default). False for a portfolio shown inside another page, such as the landing specimen. */
+  nameHeading?: boolean
 }
 
 const BASE_SECTION_PX: Record<Theme, number> = { studio: 88, journal: 104, ledger: 64 }
 const BASE_SECTION_PX_MOBILE: Record<Theme, number> = { studio: 56, journal: 64, ledger: 44 }
 
-export default function BlockPortfolio({ content, layout, theme, fontClass = '', page = false, idPrefix = 'lpb', sections, credit = true, creditHref }: BlockPortfolioProps) {
+export default function BlockPortfolio({ content, layout, theme, fontClass = '', page = false, idPrefix = 'lpb', sections, credit = true, creditHref, nameHeading = true }: BlockPortfolioProps) {
   const d = toBlockData(content)
-  const ctx: BlockCtx = { idp: idPrefix, bioShort: layout.bio === 'short', projectLimit: Number.POSITIVE_INFINITY }
+  const ctx: BlockCtx = { idp: idPrefix, bioShort: layout.bio === 'short', projectLimit: Number.POSITIVE_INFINITY, nameTag: nameHeading ? 'h1' : 'p' }
   const specs = sections ?? ARRANGEMENT_SECTIONS[layout.arrangement]
   const anchors = presentAnchors(d)
   const label: Record<'work' | 'experience' | 'contact', string> = { work: t('portfolio.work'), experience: t('portfolio.experience'), contact: t('portfolio.contact') }

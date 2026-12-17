@@ -28,7 +28,7 @@
 .lpb a { color: var(--accent); text-underline-offset: 3px; transition: color 150ms; }
 .lpb a:hover { color: var(--ink); }
 .lpb a:focus-visible, .lpb button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
-.lpb h1, .lpb h2, .lpb h3, .lpb blockquote, .lpb .headline, .lpb .big { text-wrap: balance; overflow-wrap: break-word; }
+.lpb h1, .lpb .name, .lpb h2, .lpb h3, .lpb blockquote, .lpb .headline, .lpb .big { text-wrap: balance; overflow-wrap: break-word; }
 .lpb p, .lpb li, .lpb dd { text-wrap: pretty; overflow-wrap: break-word; }
 .lpb p { margin: 0 0 16px 0; }
 .lpb mark { background: var(--mark); color: var(--mark-ink, var(--ink)); padding: 0 4px; border-radius: 2px; }

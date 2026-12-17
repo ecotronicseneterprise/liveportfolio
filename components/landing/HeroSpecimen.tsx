@@ -1,6 +1,7 @@
 // The landing page's hero picture: a REAL portfolio, drawn by the same block renderer every new portfolio uses, with invented content (a made-up
 // person), in each of the three looks. A CSS-only switch (radio inputs and sibling selectors) changes the look, so it works with no JavaScript
 // and has no carousel, no autoplay and no layout shift. Server component: it ships as HTML.
+// nameHeading={false}: the sample's name is not an H1, so the landing page keeps exactly one (SEO audit, December 2026).
 import type { PortfolioContent } from '@/components/templates/Minimal'
 import Journal from '@/components/blocks/looks/Journal'
 import Ledger from '@/components/blocks/looks/Ledger'
@@ -79,9 +80,9 @@ export default function HeroSpecimen() {
           </div>
           <div className="spec-frame" tabIndex={0} role="region" aria-label={t('landing.specimenScrollLabel')}>
             {/* inert: it is a picture of a portfolio, so its links and fields are not part of the page's tab order */}
-            <div className="spec-pane spec-pane-studio" inert><Studio content={content} layout={{ v: 1, arrangement: 'proof' }} sections={STUDIO} idPrefix="sp-studio" credit={false} /></div>
-            <div className="spec-pane spec-pane-journal" inert><Journal content={content} layout={{ v: 1, arrangement: 'profile' }} sections={JOURNAL} idPrefix="sp-journal" credit={false} /></div>
-            <div className="spec-pane spec-pane-ledger" inert><Ledger content={content} layout={{ v: 1, arrangement: 'index' }} sections={LEDGER} idPrefix="sp-ledger" credit={false} /></div>
+            <div className="spec-pane spec-pane-studio" inert><Studio content={content} layout={{ v: 1, arrangement: 'proof' }} sections={STUDIO} idPrefix="sp-studio" credit={false} nameHeading={false} /></div>
+            <div className="spec-pane spec-pane-journal" inert><Journal content={content} layout={{ v: 1, arrangement: 'profile' }} sections={JOURNAL} idPrefix="sp-journal" credit={false} nameHeading={false} /></div>
+            <div className="spec-pane spec-pane-ledger" inert><Ledger content={content} layout={{ v: 1, arrangement: 'index' }} sections={LEDGER} idPrefix="sp-ledger" credit={false} nameHeading={false} /></div>
           </div>
         </div>
       </div>

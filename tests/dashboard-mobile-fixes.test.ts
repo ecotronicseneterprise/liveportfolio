@@ -109,6 +109,8 @@ describe('long names', () => {
     expect(css).toContain('min(46px, calc(120cqw / var(--nl, 8)))')
     const tsx = read('../components/blocks/blocks.tsx')
     expect(tsx).toContain('nameFit')
-    expect(tsx.match(/style=\{nameFit\(d\.name\)\}/g)).toHaveLength(3)
+    // one shared Name element carries the sizing, and all three hero variants use it
+    expect(tsx.match(/style=\{nameFit\(d\.name\)\}/g)).toHaveLength(1)
+    expect(tsx.match(/<Name d=\{d\} c=\{c\} \/>/g)).toHaveLength(3)
   })
 })
