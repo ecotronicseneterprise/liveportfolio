@@ -2,11 +2,12 @@ import { timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendEmail } from '@/lib/email'
+import { exclusionNote, isLive, loadPopulation, since } from '@/lib/metrics/population'
 
 export const dynamic = 'force-dynamic'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://liveportfolio.site'
-const ALERT_EMAIL = 'nwannachumaclifford@gmail.com'
+const ALERT_EMAIL = 'nwannachumaclifford@gmail.com' // same address as OWNER_EMAIL in lib/metrics/exclude.ts
 const GOAL = 500000
 const GOAL_LABEL = '₦500,000'
 
@@ -54,53 +55,53 @@ export async function GET(req: NextRequest) {
   const last7Ago = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
   const in30 = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
 
-  const [
-    usersTotal, usersToday, usersLast7, usersLast30,
-    published, publishedLast7,
-    subsTotal, subsToday, subsLast7,
-    paymentsAll, paymentsMonth,
-    portfolios,
-    viewsTotal,
-    recentSignups, recentPayments,
-    activeBasic, activePro, cancelledMonth, expiringIn30,
-    careerScores,
-    freeUnpub,
-    topViewedWeek,
-  ] = await Promise.all([
-    db.from('users').select('id', { count: 'exact', head: true }),
-    db.from('users').select('id', { count: 'exact', head: true }).gte('created_at', today.toISOString()),
-    db.from('users').select('id', { count: 'exact', head: true }).gte('created_at', last7.toISOString()),
-    db.from('users').select('id', { count: 'exact', head: true }).gte('created_at', last30.toISOString()),
-    db.from('users').select('id', { count: 'exact', head: true }).not('plan', 'eq', 'unpublished'),
-    db.from('users').select('id', { count: 'exact', head: true }).not('plan', 'eq', 'unpublished').gte('published_at', last7.toISOString()),
-    db.from('email_subscribers').select('id', { count: 'exact', head: true }).eq('subscribed', true),
-    db.from('email_subscribers').select('id', { count: 'exact', head: true }).eq('subscribed', true).gte('created_at', today.toISOString()),
-    db.from('email_subscribers').select('id', { count: 'exact', head: true }).eq('subscribed', true).gte('created_at', last7.toISOString()),
-    db.from('payments').select('amount_cents'),
-    db.from('payments').select('amount_cents').gte('created_at', thisMonthStart.toISOString()).lt('created_at', thisMonthEnd.toISOString()),
-    db.from('portfolios').select('health_score, template'),
-    db.from('analytics_events').select('*', { count: 'exact', head: true }).eq('event_type', 'portfolio_view'),
-    db.from('users').select('email, slug, plan, created_at').order('created_at', { ascending: false }).limit(5),
-    db.from('payments').select('amount_cents, product_tier, created_at').order('created_at', { ascending: false }).limit(5),
-    db.from('subscriptions').select('id', { count: 'exact', head: true }).eq('plan', 'basic').eq('status', 'active').gt('expires_at', now.toISOString()),
-    db.from('subscriptions').select('id', { count: 'exact', head: true }).eq('plan', 'pro').eq('status', 'active').gt('expires_at', now.toISOString()),
-    db.from('subscriptions').select('id', { count: 'exact', head: true }).eq('status', 'cancelled').gte('updated_at', thisMonthStart.toISOString()).lt('updated_at', thisMonthEnd.toISOString()),
-    db.from('subscriptions').select('id', { count: 'exact', head: true }).eq('status', 'active').gt('expires_at', now.toISOString()).lt('expires_at', in30.toISOString()),
-    db.from('career_scores').select('id', { count: 'exact', head: true }).gte('scored_at', thisMonthStart.toISOString()).lt('scored_at', thisMonthEnd.toISOString()),
-    db.from('users').select('email, created_at').eq('plan', 'unpublished').order('created_at', { ascending: false }).limit(5),
-    db.from('analytics_events').select('portfolio_id').eq('event_type', 'portfolio_view').gte('created_at', last7Ago.toISOString()).limit(5000),
-  ])
+  // Every number below is about real people: demo, internal and test accounts and the owner's test payments are left out
+  // (lib/metrics/exclude.ts). The report says how many were left out.
+  const pop = await loadPopulation(db)
+  const n = (count: number) => ({ count })
+  const { users, portfolios: portfolioList, payments, subscriptions: subs, subscribers } = pop
+  const nowIso = now.toISOString()
+
+  const usersTotal = n(users.length)
+  const usersToday = n(users.filter((u) => since(u.created_at, today)).length)
+  const usersLast7 = n(users.filter((u) => since(u.created_at, last7)).length)
+  const usersLast30 = n(users.filter((u) => since(u.created_at, last30)).length)
+  const published = n(users.filter((u) => isLive(u.plan)).length)
+  const publishedLast7 = n(users.filter((u) => isLive(u.plan) && since(u.published_at, last7)).length)
+  const subsTotal = n(subscribers.length)
+  const subsToday = n(subscribers.filter((x) => since(x.created_at, today)).length)
+  const subsLast7 = n(subscribers.filter((x) => since(x.created_at, last7)).length)
+  const paymentsMonthList = payments.filter((p) => since(p.created_at, thisMonthStart) && !since(p.created_at, thisMonthEnd))
+  const activeBasic = n(subs.filter((x) => x.plan === 'basic' && x.status === 'active' && (x.expires_at ?? '') > nowIso).length)
+  const activePro = n(subs.filter((x) => x.plan === 'pro' && x.status === 'active' && (x.expires_at ?? '') > nowIso).length)
+  const cancelledMonth = n(subs.filter((x) => x.status === 'cancelled' && since(x.updated_at, thisMonthStart) && !since(x.updated_at, thisMonthEnd)).length)
+  const expiringIn30 = n(subs.filter((x) => x.status === 'active' && (x.expires_at ?? '') > nowIso && (x.expires_at ?? '') < in30.toISOString()).length)
+  const byNewest = <T extends { created_at: string | null }>(xs: T[]) => [...xs].sort((x, y) => (y.created_at ?? '').localeCompare(x.created_at ?? ''))
+  const recentSignups = { data: byNewest(users).slice(0, 5) as { email: string; slug: string; plan: string; created_at: string }[] }
+  const recentPayments = { data: byNewest(payments).slice(0, 5) }
+  const freeUnpub = { data: byNewest(users.filter((u) => !isLive(u.plan))).slice(0, 5) }
+
+  const excludedPortfolios = pop.excludedPortfolioIds.length ? `(${pop.excludedPortfolioIds.join(',')})` : null
+  let viewsQ = db.from('analytics_events').select('*', { count: 'exact', head: true }).eq('event_type', 'portfolio_view')
+  let weekQ = db.from('analytics_events').select('portfolio_id').eq('event_type', 'portfolio_view').gte('created_at', last7Ago.toISOString()).limit(5000)
+  let scoresQ = db.from('career_scores').select('id', { count: 'exact', head: true }).gte('scored_at', thisMonthStart.toISOString()).lt('scored_at', thisMonthEnd.toISOString())
+  if (excludedPortfolios) {
+    viewsQ = viewsQ.not('portfolio_id', 'in', excludedPortfolios)
+    weekQ = weekQ.not('portfolio_id', 'in', excludedPortfolios)
+    scoresQ = scoresQ.not('portfolio_id', 'in', excludedPortfolios)
+  }
+  const [viewsTotal, topViewedWeek, careerScores] = await Promise.all([viewsQ, weekQ, scoresQ])
 
   // Revenue
-  const revTotal = (paymentsAll.data || []).reduce((s, p) => s + (p.amount_cents || 0), 0)
-  const revMonth = (paymentsMonth.data || []).reduce((s, p) => s + (p.amount_cents || 0), 0)
-  const payCount = paymentsAll.data?.length ?? 0
-  const payMonthCount = paymentsMonth.data?.length ?? 0
+  const revTotal = payments.reduce((sum, p) => sum + (p.amount_cents || 0), 0)
+  const revMonth = paymentsMonthList.reduce((sum, p) => sum + (p.amount_cents || 0), 0)
+  const payCount = payments.length
+  const payMonthCount = paymentsMonthList.length
+  const excludedNote = exclusionNote(pop.excluded)
 
   // Portfolio stats
-  const portfolioList = portfolios.data || []
   const avgHealth = portfolioList.length
-    ? Math.round(portfolioList.reduce((s, p) => s + (p.health_score || 0), 0) / portfolioList.length)
+    ? Math.round(portfolioList.reduce((sum, p) => sum + (p.health_score || 0), 0) / portfolioList.length)
     : 0
   const tplMinimal = portfolioList.filter(p => p.template === 'minimal').length
   const tplBold = portfolioList.filter(p => p.template === 'bold').length
@@ -279,6 +280,8 @@ export async function GET(req: NextRequest) {
         <div style="font-size:22px;font-weight:800;color:#111827">${fmt(careerScores.count)}</div>
       </td></tr>
     </table>
+
+    <div style="font-size:11px;color:#6b7280;margin-bottom:12px">Left out of these numbers: ${excludedNote}</div>
 
     <!-- Footer -->
     <div style="padding-top:16px;border-top:1px solid #e5e7eb;font-size:11px;color:#9ca3af;text-align:center">

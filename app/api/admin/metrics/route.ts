@@ -1,10 +1,11 @@
 import { timingSafeEqual } from 'crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
+import { exclusionNote, isLive, loadPopulation, since } from '@/lib/metrics/population'
 
 export const dynamic = 'force-dynamic'
 
-// FIX 7: Timing-safe secret check — set ADMIN_METRICS_SECRET in .env.local
+// Timing-safe secret check — set ADMIN_METRICS_SECRET in the environment
 function isAuthorized(req: NextRequest): boolean {
   const token = req.headers.get('x-metrics-secret') || ''
   const secret = process.env.ADMIN_METRICS_SECRET || ''
@@ -13,6 +14,8 @@ function isAuthorized(req: NextRequest): boolean {
   return timingSafeEqual(Buffer.from(token), Buffer.from(secret))
 }
 
+// Every number here is about real people: demo, internal and test accounts and the owner's test payments are left out
+// (lib/metrics/exclude.ts), exactly as in the daily report. `excluded` says how many were left out and why.
 export async function GET(req: NextRequest) {
   if (!isAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -20,278 +23,130 @@ export async function GET(req: NextRequest) {
 
   const db = getSupabaseAdmin()
   const now = new Date()
-  const today = new Date(now)
-  today.setHours(0, 0, 0, 0)
-  const yesterday = new Date(today)
-  yesterday.setDate(yesterday.getDate() - 1)
-  const last7 = new Date(today)
-  last7.setDate(last7.getDate() - 7)
-  const last30 = new Date(today)
-  last30.setDate(last30.getDate() - 30)
+  const nowIso = now.toISOString()
+  const today = new Date(now); today.setHours(0, 0, 0, 0)
+  const last7 = new Date(today); last7.setDate(last7.getDate() - 7)
+  const last30 = new Date(today); last30.setDate(last30.getDate() - 30)
   const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1)
-
   const thisMonthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1)
-  const last30DaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
   const last7DaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+  const in30 = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
 
-  const [
-    usersTotal,
-    usersToday,
-    usersLast7,
-    usersLast30,
-    published,
-    publishedToday,
-    publishedLast7,
-    publishedLast30,
-    subscribersTotal,
-    subscribersToday,
-    subscribersLast7,
-    paymentsAll,
-    paymentsThisMonth,
-    portfoliosAll,
-    allTimeViewEvents,
-    topViewedThisWeek,
-    recentSignups,
-    recentPayments,
-    templateStats,
-    // Subscription health
-    activeBasic,
-    activePro,
-    cancelledThisMonth,
-    expiringIn30,
-    // Total view count all-time
-    totalViewsResult,
-    // Career scores this month
-    careerScoresThisMonth,
-    // Free users with unpublished portfolios
-    freeUnpublished,
-  ] = await Promise.all([
-    // Users
-    db.from('users').select('id', { count: 'exact', head: true }),
-    db.from('users').select('id', { count: 'exact', head: true }).gte('created_at', today.toISOString()),
-    db.from('users').select('id', { count: 'exact', head: true }).gte('created_at', last7.toISOString()),
-    db.from('users').select('id', { count: 'exact', head: true }).gte('created_at', last30.toISOString()),
+  const pop = await loadPopulation(db)
+  const { users, portfolios, payments, subscriptions: subs, subscribers } = pop
+  const live = users.filter((u) => isLive(u.plan))
+  const inMonth = (iso: string | null) => since(iso, thisMonthStart) && !since(iso, thisMonthEnd)
+  const paymentsThisMonth = payments.filter((p) => inMonth(p.created_at))
 
-    // Published (paying)
-    db.from('users').select('id', { count: 'exact', head: true }).not('plan', 'eq', 'unpublished'),
-    db.from('users').select('id', { count: 'exact', head: true }).not('plan', 'eq', 'unpublished').gte('published_at', today.toISOString()),
-    db.from('users').select('id', { count: 'exact', head: true }).not('plan', 'eq', 'unpublished').gte('published_at', last7.toISOString()),
-    db.from('users').select('id', { count: 'exact', head: true }).not('plan', 'eq', 'unpublished').gte('published_at', last30.toISOString()),
+  const excludedPortfolios = pop.excludedPortfolioIds.length ? `(${pop.excludedPortfolioIds.join(',')})` : null
+  let allViewsQ = db.from('analytics_events').select('portfolio_id').eq('event_type', 'portfolio_view').limit(50000)
+  let weekViewsQ = db.from('analytics_events').select('portfolio_id').eq('event_type', 'portfolio_view').gte('created_at', last7DaysAgo.toISOString()).limit(5000)
+  let totalViewsQ = db.from('analytics_events').select('*', { count: 'exact', head: true }).eq('event_type', 'portfolio_view')
+  let scoresQ = db.from('career_scores').select('id', { count: 'exact', head: true }).gte('scored_at', thisMonthStart.toISOString()).lt('scored_at', thisMonthEnd.toISOString())
+  if (excludedPortfolios) {
+    allViewsQ = allViewsQ.not('portfolio_id', 'in', excludedPortfolios)
+    weekViewsQ = weekViewsQ.not('portfolio_id', 'in', excludedPortfolios)
+    totalViewsQ = totalViewsQ.not('portfolio_id', 'in', excludedPortfolios)
+    scoresQ = scoresQ.not('portfolio_id', 'in', excludedPortfolios)
+  }
+  const [allTimeViewEvents, topViewedThisWeek, totalViewsResult, careerScoresThisMonth] = await Promise.all([allViewsQ, weekViewsQ, totalViewsQ, scoresQ])
 
-    // Email subscribers
-    db.from('email_subscribers').select('id', { count: 'exact', head: true }).eq('subscribed', true),
-    db.from('email_subscribers').select('id', { count: 'exact', head: true }).eq('subscribed', true).gte('created_at', today.toISOString()),
-    db.from('email_subscribers').select('id', { count: 'exact', head: true }).eq('subscribed', true).gte('created_at', last7.toISOString()),
+  // Revenue in NGN: amount_cents is kobo (Paystack)
+  const totalRevenueKobo = payments.reduce((s, p) => s + (p.amount_cents || 0), 0)
+  const monthRevenueKobo = paymentsThisMonth.reduce((s, p) => s + (p.amount_cents || 0), 0)
 
-    // Payments — FIX 2: use proper month boundary for this_month count
-    db.from('payments').select('amount_cents'),
-    db.from('payments').select('amount_cents')
-      .gte('created_at', thisMonthStart.toISOString())
-      .lt('created_at', thisMonthEnd.toISOString()),
-
-    // Portfolios — health score and template distribution (view_count no longer maintained)
-    db.from('portfolios').select('health_score, template'),
-
-    // Top 5 most viewed all time — count both confirmed and server fallback view events
-    db.from('analytics_events')
-      .select('portfolio_id')
-      .eq('event_type', 'portfolio_view'),
-
-    // Top viewed this week (from analytics_events)
-    db.from('analytics_events')
-      .select('portfolio_id')
-      .eq('event_type', 'portfolio_view')
-      .gte('created_at', last7DaysAgo.toISOString())
-      // Safety cap: analytics_events can grow quickly; avoid pulling unbounded rows.
-      .limit(5000),
-
-    // All signups — used for full list + CSV export in health report
-    db.from('users')
-      .select('email, slug, plan, created_at')
-      .order('created_at', { ascending: false })
-      .limit(1000),
-
-    // Recent 5 payments
-    db.from('payments')
-      .select('amount_cents, product_tier, created_at, user_id')
-      .order('created_at', { ascending: false })
-      .limit(5),
-
-    // Template distribution
-    db.from('portfolios').select('template'),
-
-    // FIX 3: Subscription health
-    db.from('subscriptions').select('id', { count: 'exact', head: true })
-      .eq('plan', 'basic').eq('status', 'active').gt('expires_at', now.toISOString()),
-    db.from('subscriptions').select('id', { count: 'exact', head: true })
-      .eq('plan', 'pro').eq('status', 'active').gt('expires_at', now.toISOString()),
-    db.from('subscriptions').select('id', { count: 'exact', head: true })
-      .eq('status', 'cancelled')
-      .gte('updated_at', thisMonthStart.toISOString())
-      .lt('updated_at', thisMonthEnd.toISOString()),
-    db.from('subscriptions').select('id', { count: 'exact', head: true })
-      .eq('status', 'active')
-      .gt('expires_at', now.toISOString())
-      .lt('expires_at', new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()),
-
-    // Total view events all-time — confirmed preferred in dashboards, server fallback still counted here
-    db.from('analytics_events')
-      .select('*', { count: 'exact', head: true })
-      .eq('event_type', 'portfolio_view'),
-
-    // FIX 6: Career scores this month
-    db.from('career_scores').select('id', { count: 'exact', head: true })
-      .gte('scored_at', thisMonthStart.toISOString())
-      .lt('scored_at', thisMonthEnd.toISOString()),
-
-    // FIX 6: Free users with unpublished portfolios (most recent 3)
-    db.from('users')
-      .select('email, created_at')
-      .eq('plan', 'unpublished')
-      .order('created_at', { ascending: false })
-      .limit(3),
-  ])
-
-  // FIX 1: Revenue in NGN — amount_cents is kobo (Paystack), divide by 100 for NGN
-  const totalRevenueKobo = (paymentsAll.data || []).reduce((s, p) => s + (p.amount_cents || 0), 0)
-  const monthRevenueKobo = (paymentsThisMonth.data || []).reduce((s, p) => s + (p.amount_cents || 0), 0)
-
-  // Portfolio stats — health and template only; view_count no longer maintained
-  const allPortfolios = portfoliosAll.data || []
-  const avgHealthScore = allPortfolios.length
-    ? Math.round(allPortfolios.reduce((s, p) => s + (p.health_score || 0), 0) / allPortfolios.length)
-    : 0
-  // All-time total views from analytics_events — single source of truth
-  const totalViews = totalViewsResult.count ?? 0
-
-  // Template split
-  const templateCounts = (templateStats.data || []).reduce((acc: Record<string, number>, p) => {
-    acc[p.template] = (acc[p.template] || 0) + 1
+  const avgHealthScore = portfolios.length ? Math.round(portfolios.reduce((s, p) => s + (p.health_score || 0), 0) / portfolios.length) : 0
+  const templateCounts = portfolios.reduce((acc: Record<string, number>, p) => {
+    const k = p.template ?? 'unknown'
+    acc[k] = (acc[k] || 0) + 1
     return acc
   }, {})
 
-  // Conversion rate: paid / total signups
-  const conversionRate = (usersTotal.count || 0) > 0
-    ? (((published.count || 0) / (usersTotal.count || 0)) * 100).toFixed(1)
-    : '0.0'
+  const conversionRate = users.length > 0 ? ((live.length / users.length) * 100).toFixed(1) : '0.0'
 
-  // Unique visitors — disabled (unbounded ip_hash fetch would destabilize the server)
-  const uniqueIpHashes = new Set<string>()
-
-  // Top 5 portfolios all-time — group allTimeViewEvents by portfolio_id, then look up names
-  const allTimeViewCounts: Record<string, number> = {}
-  for (const e of (allTimeViewEvents.data || [])) {
-    allTimeViewCounts[e.portfolio_id] = (allTimeViewCounts[e.portfolio_id] || 0) + 1
+  const nameOf = async (id: string) => {
+    const { data } = await db.from('portfolios').select('content, template').eq('id', id).maybeSingle()
+    return { name: (data?.content as Record<string, string> | null)?.name ?? 'Unknown', template: data?.template ?? 'unknown' }
   }
-  const topAllTimeIds = Object.entries(allTimeViewCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5)
-    .map(([id, count]) => ({ id, count }))
+  const tally = (rows: { portfolio_id: string }[] | null) => {
+    const c: Record<string, number> = {}
+    for (const e of rows || []) c[e.portfolio_id] = (c[e.portfolio_id] || 0) + 1
+    return Object.entries(c).sort((a, b) => b[1] - a[1])
+  }
 
   const topViewedAllTime: { name: string; views: number; template: string }[] = []
-  for (const { id, count } of topAllTimeIds) {
-    const { data: pData } = await db
-      .from('portfolios')
-      .select('content, template')
-      .eq('id', id)
-      .single()
-    topViewedAllTime.push({
-      name: (pData?.content as Record<string, string> | null)?.name ?? 'Unknown',
-      views: count,
-      template: pData?.template ?? 'unknown',
-    })
+  for (const [id, count] of tally(allTimeViewEvents.data).slice(0, 5)) {
+    const p = await nameOf(id)
+    topViewedAllTime.push({ name: p.name, views: count, template: p.template })
   }
 
-  // Top portfolio this week by analytics_events count (best-effort, capped at 5000 rows)
-  let topThisWeekName: string | null = null
-  let topThisWeekViews = 0
+  let topThisWeek: { name: string; views: number } | null = null
   try {
-    const weekViewCounts: Record<string, number> = {}
-    for (const e of (topViewedThisWeek.data || [])) {
-      weekViewCounts[e.portfolio_id] = (weekViewCounts[e.portfolio_id] || 0) + 1
-    }
-    const topThisWeekId = Object.entries(weekViewCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
-    if (topThisWeekId) {
-      const { data: twData } = await db.from('portfolios').select('content').eq('id', topThisWeekId).single()
-      topThisWeekName = (twData?.content as Record<string, string> | null)?.name ?? 'Unknown'
-      topThisWeekViews = weekViewCounts[topThisWeekId] || 0
-    }
+    const [id, views] = tally(topViewedThisWeek.data)[0] ?? []
+    if (id) topThisWeek = { name: (await nameOf(id)).name, views: views as number }
   } catch {
-    topThisWeekName = null
-    topThisWeekViews = 0
+    topThisWeek = null
   }
 
-  // FIX 6: Free unpublished users with days since signup
-  const freeUnpublishedList = (freeUnpublished.data || []).map((u: { email: string; created_at: string }) => {
-    const daysSince = Math.floor((now.getTime() - new Date(u.created_at).getTime()) / 86400000)
-    return { email: u.email, days_since_signup: daysSince }
-  })
+  const newest = <T extends { created_at: string | null }>(xs: T[]) => [...xs].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
+  const signups = newest(users).slice(0, 1000)
+  const freeUnpublishedList = newest(users.filter((u) => !isLive(u.plan))).slice(0, 3).map((u) => ({
+    email: u.email,
+    days_since_signup: Math.floor((now.getTime() - new Date(u.created_at ?? nowIso).getTime()) / 86400000),
+  }))
+  const activeSub = (plan: string) => subs.filter((x) => x.plan === plan && x.status === 'active' && (x.expires_at ?? '') > nowIso).length
 
   return NextResponse.json({
-    generated_at: now.toISOString(),
+    generated_at: nowIso,
+    excluded: { ...pop.excluded, note: exclusionNote(pop.excluded) },
     users: {
-      total: usersTotal.count || 0,
-      today: usersToday.count || 0,
-      last_7_days: usersLast7.count || 0,
-      last_30_days: usersLast30.count || 0,
+      total: users.length,
+      today: users.filter((u) => since(u.created_at, today)).length,
+      last_7_days: users.filter((u) => since(u.created_at, last7)).length,
+      last_30_days: users.filter((u) => since(u.created_at, last30)).length,
     },
-    // FIX 1: all revenue fields now in NGN
     revenue: {
       total_ngn: (totalRevenueKobo / 100).toFixed(2),
       this_month_ngn: (monthRevenueKobo / 100).toFixed(2),
-      total_payments: paymentsAll.data?.length || 0,
-      this_month_payments: paymentsThisMonth.data?.length || 0,
+      total_payments: payments.length,
+      this_month_payments: paymentsThisMonth.length,
     },
     published: {
-      total: published.count || 0,
-      today: publishedToday.count || 0,
-      last_7_days: publishedLast7.count || 0,
-      last_30_days: publishedLast30.count || 0,
+      total: live.length,
+      today: live.filter((u) => since(u.published_at, today)).length,
+      last_7_days: live.filter((u) => since(u.published_at, last7)).length,
+      last_30_days: live.filter((u) => since(u.published_at, last30)).length,
       conversion_rate_pct: conversionRate,
     },
     subscribers: {
-      total: subscribersTotal.count || 0,
-      today: subscribersToday.count || 0,
-      last_7_days: subscribersLast7.count || 0,
+      total: subscribers.length,
+      today: subscribers.filter((x) => since(x.created_at, today)).length,
+      last_7_days: subscribers.filter((x) => since(x.created_at, last7)).length,
     },
     portfolios: {
-      total: allPortfolios.length,
-      total_views: totalViews,
+      total: portfolios.length,
+      total_views: totalViewsResult.count ?? 0,
       avg_health_score: avgHealthScore,
       template_minimal: templateCounts['minimal'] || 0,
       template_bold: templateCounts['bold'] || 0,
     },
-    // FIX 3: subscription health
     subscriptions: {
-      active_basic: activeBasic.count || 0,
-      active_pro: activePro.count || 0,
-      cancelled_this_month: cancelledThisMonth.count || 0,
-      expiring_in_30_days: expiringIn30.count || 0,
+      active_basic: activeSub('basic'),
+      active_pro: activeSub('pro'),
+      cancelled_this_month: subs.filter((x) => x.status === 'cancelled' && inMonth(x.updated_at)).length,
+      expiring_in_30_days: subs.filter((x) => x.status === 'active' && (x.expires_at ?? '') > nowIso && (x.expires_at ?? '') < in30).length,
     },
-    // FIX 6: additional data points
     analytics: {
-      unique_visitors_30d: uniqueIpHashes.size,
+      unique_visitors_30d: 0, // disabled: an unbounded ip_hash fetch would be too heavy
       career_scores_this_month: careerScoresThisMonth.count || 0,
-      free_unpublished_count: usersTotal.count ? ((usersTotal.count) - (published.count || 0)) : 0,
-      top_viewed_this_week: topThisWeekName
-        ? { name: topThisWeekName, views: topThisWeekViews }
-        : null,
+      free_unpublished_count: users.length - live.length,
+      top_viewed_this_week: topThisWeek,
       free_unpublished_sample: freeUnpublishedList,
     },
     top_viewed: topViewedAllTime,
-    recent_signups: (recentSignups.data || []).slice(0, 5).map(u => ({
-      email: u.email,
-      slug: u.slug,
-      plan: u.plan,
-      joined: u.created_at,
-    })),
-    all_signups: (recentSignups.data || []).map(u => ({
-      email: u.email,
-      slug: u.slug,
-      plan: u.plan,
-      joined: u.created_at,
-    })),
-    recent_payments: (recentPayments.data || []).map(p => ({
+    recent_signups: signups.slice(0, 5).map((u) => ({ email: u.email, slug: u.slug, plan: u.plan, joined: u.created_at })),
+    all_signups: signups.map((u) => ({ email: u.email, slug: u.slug, plan: u.plan, joined: u.created_at })),
+    recent_payments: newest(payments).slice(0, 5).map((p) => ({
       amount_ngn: ((p.amount_cents || 0) / 100).toFixed(2),
       tier: p.product_tier,
       date: p.created_at,

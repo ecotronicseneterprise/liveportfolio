@@ -1,17 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { adminAuthorised } from '@/lib/admin/auth'
+import { exclusionNote, loadPopulation } from '@/lib/metrics/population'
 
 export const dynamic = 'force-dynamic'
 
 // GET /api/admin/overview: the owner's view of the business, read-only. Counts, the last 30 days of sign-ups, money, cohort links and how many
 // of their people have converted, who has asked for a refund, and the most recent sign-ups and payments. Only the owner (signed in, verified
 // e-mail on the owner list) or the operations secret gets in. Every section fails on its own, so one slow query never blanks the page.
+// Counts, sign-ups and money are about real people only: demo, internal and test accounts and test payments are left out
+// (lib/metrics/exclude.ts). Refund requests and cohort links are operational lists and show everyone.
 const DAY = 86_400_000
 
 type Admin = ReturnType<typeof getSupabaseAdmin>
 const safe = async <T,>(fn: () => Promise<T>): Promise<T | null> => { try { return await fn() } catch { return null } }
-const count = async (q: PromiseLike<{ count: number | null; error: unknown }>): Promise<number | null> => { const r = await q; return r.error ? null : (r.count ?? 0) }
 
 export async function GET(req: NextRequest) {
   if (!(await adminAuthorised(req))) return NextResponse.json({ error: 'Unauthorised' }, { status: 401 })
@@ -20,40 +22,35 @@ export async function GET(req: NextRequest) {
   const since30 = new Date(now - 30 * DAY).toISOString()
   const since7 = new Date(now - 7 * DAY).toISOString()
 
-  const users = await safe(async () => ({
-    total: await count(admin.from('users').select('id', { count: 'exact', head: true })),
-    free: await count(admin.from('users').select('id', { count: 'exact', head: true }).eq('plan', 'unpublished')),
-    basic: await count(admin.from('users').select('id', { count: 'exact', head: true }).eq('plan', 'basic')),
-    pro: await count(admin.from('users').select('id', { count: 'exact', head: true }).eq('plan', 'pro')),
-    cohort: await count(admin.from('users').select('id', { count: 'exact', head: true }).not('bootcamp_code', 'is', null)),
-    last7: await count(admin.from('users').select('id', { count: 'exact', head: true }).gte('created_at', since7)),
-    last30: await count(admin.from('users').select('id', { count: 'exact', head: true }).gte('created_at', since30)),
-  }))
+  const pop = await safe(() => loadPopulation(admin)) // null = unknown, never shown as zero
+  const real = pop?.users ?? []
+  const newest = <T extends { created_at: string | null }>(xs: T[]) => [...xs].sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
 
-  const portfolios = await safe(() => count(admin.from('portfolios').select('id', { count: 'exact', head: true })))
+  const users = pop && {
+    total: real.length,
+    free: real.filter((u) => u.plan === 'unpublished').length,
+    basic: real.filter((u) => u.plan === 'basic').length,
+    pro: real.filter((u) => u.plan === 'pro').length,
+    cohort: real.filter((u) => u.bootcamp_code).length,
+    last7: real.filter((u) => (u.created_at ?? '') >= since7).length,
+    last30: real.filter((u) => (u.created_at ?? '') >= since30).length,
+    excluded: exclusionNote(pop.excluded),
+  }
 
-  const signupsByDay = await safe(async () => {
-    const { data } = await admin.from('users').select('created_at').gte('created_at', since30).limit(5000)
+  const portfolios = pop && pop.portfolios.length
+
+  const signupsByDay = pop && (() => {
     const days: Record<string, number> = {}
     for (let i = 29; i >= 0; i--) days[new Date(now - i * DAY).toISOString().slice(0, 10)] = 0
-    for (const r of (data ?? []) as Array<{ created_at: string }>) { const k = r.created_at?.slice(0, 10); if (k in days) days[k]++ }
+    for (const r of real) { const k = (r.created_at ?? '').slice(0, 10); if (k in days) days[k]++ }
     return Object.entries(days).map(([date, n]) => ({ date, n }))
-  })
+  })()
 
-  const recentSignups = await safe(async () => {
-    const { data, error } = await admin.from('users').select('email, slug, plan, bootcamp_code, created_at').order('created_at', { ascending: false }).limit(10)
-    if (error) throw new Error('users')
-    return (data ?? []) as Array<{ email: string; slug: string; plan: string; bootcamp_code: string | null; created_at: string }>
-  })
+  const recentSignups = pop && newest(real).slice(0, 10).map((u) => ({ email: u.email ?? '', slug: u.slug ?? '', plan: u.plan ?? '', bootcamp_code: u.bootcamp_code, created_at: u.created_at ?? '' }))
 
   const payments = await safe(async () => {
-    const { data, error } = await admin
-      .from('payments')
-      .select('user_id, product_tier, amount_cents, created_at, refunded_at, ls_order_id')
-      .order('created_at', { ascending: false })
-      .limit(500)
-    if (error) throw new Error('payments') // shown as unknown, not as zero
-    const rows = (data ?? []) as Array<{ user_id: string; product_tier: string; amount_cents: number; created_at: string; refunded_at: string | null; ls_order_id: string }>
+    if (!pop) throw new Error('payments') // shown as unknown, not as zero
+    const rows = newest(pop.payments).slice(0, 500) as Array<{ user_id: string; product_tier: string; amount_cents: number; created_at: string; refunded_at: string | null; ls_order_id: string }>
     const kept = rows.filter((p) => !p.refunded_at)
     const sum = (list: typeof rows) => list.reduce((n, p) => n + (p.amount_cents || 0), 0)
     const ids = Array.from(new Set(rows.slice(0, 10).map((p) => p.user_id)))

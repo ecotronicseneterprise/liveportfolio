@@ -11,7 +11,7 @@ import { formatNaira } from '@/lib/billing/copy'
 interface Cohort { code: string; name: string; plan_to_grant: string; active: boolean; max_uses: number | null; use_count: number; link: string; members: number; converted: number; ending_soon: number }
 interface Overview {
   generated_at: string
-  users: { total: number | null; free: number | null; basic: number | null; pro: number | null; cohort: number | null; last7: number | null; last30: number | null } | null
+  users: { total: number | null; free: number | null; basic: number | null; pro: number | null; cohort: number | null; last7: number | null; last30: number | null; excluded?: string } | null
   portfolios: number | null
   signupsByDay: Array<{ date: string; n: number }> | null
   recentSignups: Array<{ email: string; slug: string; plan: string; bootcamp_code: string | null; created_at: string }> | null
@@ -109,6 +109,7 @@ export default function AdminPage() {
           <div key={label} className={card}><p className="text-xs font-semibold uppercase tracking-wide text-gray-600">{label}</p><p className="mt-1 text-2xl font-bold text-gray-900">{value}</p><p className="mt-0.5 text-xs text-gray-600">{note}</p></div>
         ))}
       </section>
+      {data?.users?.excluded && <p className="text-xs text-gray-600">Real people only. Left out of these numbers: {data.users.excluded}.</p>}
 
       <section aria-label="Sign-ups, last 30 days" className={card}>
         <h2 className="text-sm font-semibold text-gray-900">Sign-ups per day (30 days)</h2>
