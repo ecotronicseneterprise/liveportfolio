@@ -4,6 +4,7 @@
 // /api/analytics/summary for the chosen period (totals, chart and sources all share it); the checklist is deterministic (no AI call);
 // the weekly review is the cached one the dashboard already loads. Empty means empty: no sample data.
 import { useEffect, useMemo, useState } from 'react'
+import ShareLinks from '@/components/ShareLinks'
 import type { PortfolioContent } from '@/components/templates/Minimal'
 import type { AnalyticsSummary } from '@/lib/analytics/summary'
 import { portfolioIntelligence, type WeeklyInsight } from '@/lib/dashboard/intelligence'
@@ -121,10 +122,7 @@ export default function ProOverview({ portfolioId, userId, token, slug, portfoli
             <p className="text-sm text-gray-700">Print the QR code on your CV or business card, or send the link.</p>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={primary} onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
-              <a className={ghost} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Check out my portfolio: ${portfolioUrl}`)}`}>WhatsApp</a>
-              <a className={ghost} target="_blank" rel="noopener noreferrer" href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(portfolioUrl)}`}>LinkedIn</a>
-              <a className={ghost} target="_blank" rel="noopener noreferrer" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`My portfolio: ${portfolioUrl}`)}`}>X</a>
-              <a className={ghost} href={`mailto:?subject=${encodeURIComponent('My portfolio')}&body=${encodeURIComponent(portfolioUrl)}`}>Email</a>
+              <ShareLinks url={portfolioUrl} surface="pro_overview" className={ghost} />
               <button type="button" className={ghost} onClick={() => void downloadQr()}>Download QR</button>
             </div>
           </div>

@@ -12,6 +12,7 @@ import Logo from '@/components/Logo'
 import UpgradeModal from '@/components/UpgradeModal'
 import { BILLING_COPY } from '@/lib/billing/copy'
 import { track } from '@/lib/track'
+import ShareLinks from '@/components/ShareLinks'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://liveportfolio.site'
 
@@ -150,33 +151,7 @@ function CelebrationOverlay({
 
         {/* Share buttons */}
         <div className="grid grid-cols-2 gap-2 mb-4">
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(`Check out my professional portfolio: ${portfolioUrl}`)}`}
-            target="_blank" rel="noopener noreferrer"
-            className="py-2 border border-gray-200 rounded-full text-xs font-medium text-gray-600 hover:border-gray-300 transition-colors text-center"
-          >
-            WhatsApp
-          </a>
-          <a
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(portfolioUrl)}`}
-            target="_blank" rel="noopener noreferrer"
-            className="py-2 border border-gray-200 rounded-full text-xs font-medium text-gray-600 hover:border-gray-300 transition-colors text-center"
-          >
-            LinkedIn
-          </a>
-          <a
-            href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Just launched my professional portfolio at ${portfolioUrl} — built with @liveportfolio`)}`}
-            target="_blank" rel="noopener noreferrer"
-            className="py-2 border border-gray-200 rounded-full text-xs font-medium text-gray-600 hover:border-gray-300 transition-colors text-center"
-          >
-            X / Twitter
-          </a>
-          <a
-            href={`mailto:?subject=My professional portfolio&body=Hi, check out my portfolio: ${portfolioUrl}`}
-            className="py-2 border border-gray-200 rounded-full text-xs font-medium text-gray-600 hover:border-gray-300 transition-colors text-center"
-          >
-            Email
-          </a>
+          <ShareLinks url={portfolioUrl} surface="published" className="min-h-[44px] flex items-center justify-center py-2 border border-gray-200 rounded-full text-xs font-medium text-gray-600 hover:border-gray-300 transition-colors text-center" />
         </div>
 
         <button

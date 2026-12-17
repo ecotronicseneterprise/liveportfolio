@@ -25,6 +25,7 @@ import CvCard from '@/components/dashboard/CvCard'
 import { PROJECT_TEXT_MAX } from '@/lib/blocks/adapt'
 import FreePreview from '@/components/dashboard/FreePreview'
 import ProOverview from '@/components/dashboard/ProOverview'
+import ShareLinks from '@/components/ShareLinks'
 import AssistantCard from '@/components/dashboard/AssistantCard'
 import { powerBiEmbedUrl } from '@/lib/connectors/safe-url'
 import TemplateCarousel from '@/components/dashboard/TemplateCarousel'
@@ -1594,33 +1595,7 @@ export default function DashboardPage() {
                       >
                         {copied ? '✓ Copied' : 'Copy link'}
                       </button>
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(`Check out my professional portfolio: ${portfolioUrl}`)}`}
-                        target="_blank" rel="noopener noreferrer"
-                        style={{ fontSize: 14, padding: '8px 16px', background: '#F3F4F6', color: '#374151', border: '1px solid #E5E7EB', borderRadius: 999, textDecoration: 'none', display: 'inline-block' }}
-                      >
-                        WhatsApp
-                      </a>
-                      <a
-                        href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(portfolioUrl)}`}
-                        target="_blank" rel="noopener noreferrer"
-                        style={{ fontSize: 14, padding: '8px 16px', background: '#F3F4F6', color: '#374151', border: '1px solid #E5E7EB', borderRadius: 999, textDecoration: 'none', display: 'inline-block' }}
-                      >
-                        LinkedIn
-                      </a>
-                      <a
-                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out my professional portfolio at ${portfolioUrl} — built with liveportfolio.site`)}`}
-                        target="_blank" rel="noopener noreferrer"
-                        style={{ fontSize: 14, padding: '8px 16px', background: '#F3F4F6', color: '#374151', border: '1px solid #E5E7EB', borderRadius: 999, textDecoration: 'none', display: 'inline-block' }}
-                      >
-                        X / Twitter
-                      </a>
-                      <a
-                        href={`mailto:?subject=My professional portfolio&body=Hi, check out my portfolio: ${portfolioUrl}`}
-                        style={{ fontSize: 14, padding: '8px 16px', background: '#F3F4F6', color: '#374151', border: '1px solid #E5E7EB', borderRadius: 999, textDecoration: 'none', display: 'inline-block' }}
-                      >
-                        Email
-                      </a>
+                      <ShareLinks url={portfolioUrl} surface="dashboard" className="text-sm px-4 py-2 min-h-[44px] inline-flex items-center bg-gray-100 text-gray-700 border border-gray-200 rounded-full hover:bg-gray-200 transition-colors" />
                     </div>
                   </div>
                 </div>
