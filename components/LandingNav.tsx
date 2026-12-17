@@ -1,6 +1,7 @@
 'use client'
 
 import { CREATE_HREF } from '@/lib/onboarding/entry'
+import { withSrc } from '@/lib/copy/links'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { t } from '@/lib/onboarding/t'
@@ -30,7 +31,10 @@ export default function LandingNav() {
       <div className="w-full px-6 sm:px-10 lg:px-16 py-4 flex items-center justify-between">
         <Link href="/" aria-label={t('landing.homeLink')}><Logo /></Link>
         <div className="flex items-center gap-4">
-          <Link href="/blog" className="text-sm text-gray-500 hover:text-gray-800 transition-colors hidden sm:block">
+          <Link href="/pricing" className="text-sm text-gray-600 hover:text-gray-800 transition-colors hidden sm:block">
+            Pricing
+          </Link>
+          <Link href="/blog" className="text-sm text-gray-600 hover:text-gray-800 transition-colors hidden sm:block">
             Blog
           </Link>
           {showDashboard ? (
@@ -46,10 +50,11 @@ export default function LandingNav() {
                 Sign in
               </Link>
               <Link
-                href={CREATE_HREF}
-                className="px-5 py-2 bg-[#0A66C2] text-white text-sm font-semibold rounded-full hover:bg-[#084D9A] transition-colors"
+                href={withSrc(CREATE_HREF, 'nav')}
+                className="px-4 sm:px-5 py-2 bg-[#0A66C2] text-white text-sm font-semibold rounded-full hover:bg-[#084D9A] transition-colors whitespace-nowrap"
               >
-                Free Preview
+                <span className="sm:hidden">Start free</span>
+                <span className="hidden sm:inline">Create free portfolio</span>
               </Link>
             </>
           )}

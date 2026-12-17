@@ -127,7 +127,7 @@ export default async function LandingPage() {
       <PricingSection />
 
       {/* ── FAQ ── */}
-      <section className="w-full border-b border-gray-100">
+      <section id="faq" className="w-full border-b border-gray-100">
         <div className="w-full px-6 sm:px-10 lg:px-16 py-14 sm:py-20">
           <h2 className="text-3xl sm:text-4xl font-bold text-[#0A0A0A] mb-8 leading-tight">{t('landing.faqTitle')}</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 border border-gray-100 rounded-2xl overflow-hidden">

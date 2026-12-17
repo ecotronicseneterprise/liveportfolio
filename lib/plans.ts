@@ -32,12 +32,12 @@ export interface Feature {
 
 export const FEATURES: readonly Feature[] = [
   { id: 'build_preview', label: 'Build, edit and preview your portfolio privately', status: 'available', plans: ['free', 'basic', 'pro'] },
-  { id: 'free_templates', label: `Switch between ${FREE_TEMPLATES.length} templates`, status: 'available', plans: ['free', 'basic', 'pro'] },
-  { id: 'preview_all', label: 'Preview every template with your own details', status: 'available', plans: ['free', 'basic', 'pro'] },
+  { id: 'free_templates', label: `Switch between ${FREE_TEMPLATES.length} designs`, status: 'available', plans: ['free', 'basic', 'pro'] },
+  { id: 'preview_all', label: 'Preview every design with your own details', status: 'available', plans: ['free', 'basic', 'pro'] },
   { id: 'cv_pdf', label: 'Download your portfolio as a PDF CV', status: 'available', plans: ['free', 'basic', 'pro'] },
   { id: 'publish', label: 'Publish at your own address (liveportfolio.site/yourname)', status: 'available', plans: ['basic', 'pro'] },
   { id: 'no_badge', label: 'No LivePortfolio badge on your page', status: 'available', plans: ['pro'] },
-  { id: 'pro_templates', label: `${PRO_TEMPLATES.length} more role-specific templates (${ALL_TEMPLATES.length} in total)`, status: 'available', plans: ['pro'] },
+  { id: 'pro_templates', label: `${PRO_TEMPLATES.length} more role-specific designs (${ALL_TEMPLATES.length} in total)`, status: 'available', plans: ['pro'] },
   { id: 'analytics', label: 'See who views your portfolio: country, source and timing', status: 'available', plans: ['pro'] },
   { id: 'qr', label: 'QR code for your portfolio', status: 'available', plans: ['pro'] },
   { id: 'weekly_score', label: 'Weekly personalized career insights', status: 'available', plans: ['pro'] },
@@ -55,9 +55,9 @@ export interface PlanMeta {
   priceNgn: number | null
 }
 export const PLANS: Record<PlanId, PlanMeta> = {
-  free: { id: 'free', name: 'Free', tagline: 'Always free', priceNgn: null },
-  basic: { id: 'basic', name: 'Basic', tagline: 'To go live', priceNgn: 15000 },
-  pro: { id: 'pro', name: 'Pro', tagline: 'To see who is looking, and improve', priceNgn: 45000 },
+  free: { id: 'free', name: 'Free', tagline: 'For anyone who wants to create and preview a portfolio.', priceNgn: null },
+  basic: { id: 'basic', name: 'Basic', tagline: 'For a professional portfolio you can publish and share.', priceNgn: 15000 },
+  pro: { id: 'pro', name: 'Pro', tagline: 'For more ways to showcase, manage and understand your professional presence.', priceNgn: 45000 },
 }
 
 export const features = (status: FeatureStatus = 'available') => FEATURES.filter((f) => f.status === status)

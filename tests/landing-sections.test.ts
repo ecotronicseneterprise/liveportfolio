@@ -74,10 +74,23 @@ describe('testimonials slot', () => {
 })
 
 describe('pricing', () => {
-  it('says build and preview free, and shows the short reassurance under both paid buttons', () => {
+  it('uses the new heading and plan lines, and shows the short reassurance under both paid buttons', () => {
     const html = renderToStaticMarkup(createElement(PricingSection))
-    expect(html).toContain('Build and preview free. Pay only when you publish')
+    expect(html).toContain(P.PRICING_TITLE)
+    expect(html).toContain(P.PRICING_LEDE.replace(/'/g, '&#x27;'))
+    expect(html).toContain('For a professional portfolio you can publish and share.')
     expect(html.split('One payment. No auto-renewal. 7-day refund.').length - 1).toBe(2)
     expect(html).not.toMatch(/For job seekers|For serious applicants/)
+  })
+})
+
+describe('/pricing page', () => {
+  it('exists with its own metadata, reuses the section as the page heading, and is in the sitemap and the nav', () => {
+    const src = readFileSync(join(__dirname, '..', 'app/pricing/page.tsx'), 'utf8')
+    expect(src).toContain('<PricingSection asPage />')
+    expect(src).toContain('canonical: `${SITE_URL}/pricing`')
+    expect(readFileSync(join(__dirname, '..', 'app/sitemap.ts'), 'utf8')).toContain('/pricing')
+    expect(readFileSync(join(__dirname, '..', 'components/LandingNav.tsx'), 'utf8')).toContain('href="/pricing"')
+    expect(renderToStaticMarkup(createElement(PricingSection, { asPage: true }))).toMatch(/<h1[^>]*>Simple, honest pricing<\/h1>/)
   })
 })

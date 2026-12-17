@@ -60,6 +60,9 @@ export const UPDATE_LINK = "Your link stays the same, so you don't have to keep 
 /** Pro: lib/plans.ts FEATURES 'mcp'. */
 export const UPDATE_PRO = 'With Pro, you can also connect ChatGPT or Claude and update your portfolio by chatting with your assistant.'
 
+export const PRICING_TITLE = 'Simple, honest pricing'
+export const PRICING_LEDE = "Build, edit and preview your portfolio for free. Choose a plan when you're ready to publish."
+
 export const FINAL_TITLE = 'Give people one place to see what you do.'
 export const FINAL_BODY = 'Bring your work and experience together, create your portfolio and share it whenever you need to introduce yourself.'
 export const FINAL_NOTE = 'Start for free. No credit card needed.'
