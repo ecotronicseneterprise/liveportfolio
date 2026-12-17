@@ -14,8 +14,12 @@ const link = 'text-[#0A66C2] underline underline-offset-2 hover:text-[#084D9A]'
 
 export const FAQ: FaqItem[] = [
   {
-    q: 'Who is LivePortfolio for?',
-    text: 'Anyone who does good work and has no portfolio to show for it, in any field: people looking for a job, freelancers and consultants winning clients, employees growing in their role, students applying to study or for a scholarship or visa, and people who speak or network. If you have a CV, you have enough to start.',
+    q: 'What is LivePortfolio?',
+    text: 'LivePortfolio helps you create a personal professional website where people can see your experience, projects, skills, achievements and work. It is created for you from your CV or your answers to a few questions, at its own link (liveportfolio.site/yourname). Instead of sending several documents or explaining everything again, you share one link.',
+  },
+  {
+    q: 'Is LivePortfolio only for people looking for jobs?',
+    text: 'No. You can use it when applying for jobs, looking for clients, pitching for projects, pursuing a promotion, applying to study or for a scholarship, showcasing your work or building your professional presence. It is for anyone who does good work and has no portfolio to show for it, in any field.',
   },
   {
     q: 'I already have a job. Why would I need a portfolio?',
@@ -27,21 +31,29 @@ export const FAQ: FaqItem[] = [
     node: <>For hiring, yes: in a <a href={CANVA_SOURCE} target="_blank" rel="noopener noreferrer" className={link}>Canva survey from January 2025</a>, 72% of hiring managers said they prefer candidates who show a portfolio, while only 35% of job seekers have one. For clients, selection panels and event organisers we do not know of a reliable figure. What we can say is that a link is easier to open than an attachment, and on Pro you can see whether yours was opened.</>,
   },
   {
-    q: 'Do I need to be a developer or a designer?',
-    text: 'No. LivePortfolio is for professionals in any field, and you do not need design or coding skills. Upload your CV or answer a few questions, and you get a finished draft you can edit. Links such as GitHub are optional.',
+    q: 'Do I need to know how to build a website?',
+    text: 'No. Start with your CV or answer a few questions, and LivePortfolio creates the page for you. You review and edit it without writing code or designing anything, and you do not need to be a developer or a designer. Links such as GitHub are optional.',
   },
   {
-    q: 'What is LivePortfolio?',
-    text: 'LivePortfolio turns your CV, or your answers to a few questions, into a portfolio website with its own link at liveportfolio.site/yourname. You build and preview it free, and pay only when you want to publish it.',
+    q: 'Do I need a CV to get started?',
+    text: 'No. You can upload your CV, or simply answer a few questions about yourself, your experience and your work.',
   },
   {
     q: 'How long does it take?',
-    text: 'Usually a few minutes: upload your CV or answer a few questions, review the draft, and preview it. Publishing takes as long as paying.',
+    text: 'Not long: upload your CV or answer a few questions, review the draft and preview it. You can stop at any point and come back later; publishing takes as long as paying.',
   },
   {
-    q: 'Can I publish for free?',
-    text: 'Building, editing, previewing and downloading a PDF CV are free. Publishing your portfolio at its own link needs Basic (₦15,000) or Pro (₦45,000), each one payment for 12 months. Some partner programmes include a plan for their members.',
-    node: <>Building, editing, previewing and downloading a PDF CV are free. Publishing your portfolio at its own link needs Basic (<LocalisedPrice ngn="₦15,000" usd="$10" />) or Pro (<LocalisedPrice ngn="₦45,000" usd="$30" />), each one payment for 12 months. Some partner programmes include a plan for their members.</>,
+    q: 'Can I update my portfolio later?',
+    text: 'Yes. Come back to your dashboard and update it whenever your work and experience grow. Once published, your link stays the same, and changes go live straight away.',
+  },
+  {
+    q: 'Is it free?',
+    text: 'Yes, to create, edit, preview and download a PDF CV. Publishing your portfolio at its own link needs Basic (₦15,000) or Pro (₦45,000), each one payment for 12 months. Some partner programmes include a plan for their members.',
+    node: <>Yes, to create, edit, preview and download a PDF CV. Publishing your portfolio at its own link needs Basic (<LocalisedPrice ngn="₦15,000" usd="$10" />) or Pro (<LocalisedPrice ngn="₦45,000" usd="$30" />), each one payment for 12 months. Some partner programmes include a plan for their members.</>,
+  },
+  {
+    q: 'Can I share it on LinkedIn and WhatsApp?',
+    text: 'Yes, once it is published. Your link works on LinkedIn, WhatsApp, e-mail, applications, proposals and anywhere else you want people to see your work; the dashboard has share buttons for LinkedIn, WhatsApp, X and e-mail. Before you publish, only you can see it.',
   },
   {
     q: 'What happens after 12 months?',
@@ -74,7 +86,7 @@ export const FAQ: FaqItem[] = [
   },
   {
     q: 'Is LivePortfolio a good alternative to Wix?',
-    text: 'If you want speed over total design control, yes. Wix gives you a blank canvas to design yourself. LivePortfolio starts you from a finished portfolio written from your CV, built for professionals in any field who need to show their work, not for general websites.',
+    text: 'If you would rather not design a website yourself, yes. Wix gives you a blank canvas to design. LivePortfolio creates your portfolio for you from your CV or a few answers, for people in any field who need to show their work, not for general websites.',
   },
   {
     q: 'LivePortfolio vs Canva: which is better for a portfolio?',

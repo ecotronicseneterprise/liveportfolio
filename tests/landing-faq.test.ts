@@ -19,16 +19,26 @@ describe('homepage FAQ', () => {
 
   it('answers the questions people ask', () => {
     for (const q of [
-      'Who is LivePortfolio for?',
+      'What is LivePortfolio?',
+      'Is LivePortfolio only for people looking for jobs?',
+      'Do I need to know how to build a website?',
+      'Do I need a CV to get started?',
+      'Can I update my portfolio later?',
+      'Is it free?',
+      'Can I share it on LinkedIn and WhatsApp?',
       'I already have a job. Why would I need a portfolio?',
       'Do people actually look at portfolios?',
-      'Do I need to be a developer or a designer?',
       'What happens after 12 months?',
       'Can I get a refund?',
-      'Can I publish for free?',
       'What does the score measure?',
       'Who can see my portfolio and my data?',
     ]) expect(FAQ.map((f) => f.q)).toContain(q)
+  })
+
+  it('has no duplicate questions, says sharing needs publishing, and claims no speed it has not measured', () => {
+    expect(new Set(FAQ.map((f) => f.q)).size).toBe(FAQ.length)
+    expect(FAQ.find((f) => f.q === 'Can I share it on LinkedIn and WhatsApp?')?.text).toMatch(/^Yes, once it is published/)
+    expect(all).not.toMatch(/a few minutes|in minutes|seconds/i)
   })
 
   it('uses the billing wording from lib/billing/copy.ts for refunds', () => {
