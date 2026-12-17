@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseAdmin } from '@/lib/supabase'
 import { sendEmail } from '@/lib/email'
 import { exclusionNote, isLive, loadPopulation, since } from '@/lib/metrics/population'
+import { funnel, liveSplit, type EventRow } from '@/lib/metrics/funnel'
 
 export const dynamic = 'force-dynamic'
 
@@ -98,6 +99,18 @@ export async function GET(req: NextRequest) {
   const payCount = payments.length
   const payMonthCount = paymentsMonthList.length
   const excludedNote = exclusionNote(pop.excluded)
+
+  // Builds, how live portfolios went live, and the funnel (product_events; shown as unavailable until that table exists)
+  const buildsToday = portfolioList.filter((p) => since(p.created_at, today)).length
+  const buildsWeek = portfolioList.filter((p) => since(p.created_at, last7)).length
+  const split = liveSplit(users, payments, subs)
+  const liveIds = new Set(users.filter((u) => isLive(u.plan)).map((u) => u.id))
+  const builtNotLive = portfolioList.filter((p) => !liveIds.has(p.user_id)).length
+  const ev = await db.from('product_events').select('name, user_id, created_at').gte('created_at', last7Ago.toISOString()).limit(20000)
+  const funnelRows = ev.error ? null : funnel((ev.data ?? []) as EventRow[], pop.excludedUserIds, now)
+  const funnelHtml = funnelRows
+    ? funnelRows.map((r, i) => `<tr style="background:${i % 2 === 0 ? '#f9fafb' : '#ffffff'}"><td style="padding:7px 12px;font-size:12px;color:#374151">${r.label}</td><td style="padding:7px 12px;font-size:12px;color:#111827;text-align:right;font-weight:700">${fmt(r.day)}</td><td style="padding:7px 12px;font-size:12px;color:#111827;text-align:right;font-weight:700">${fmt(r.week)}</td></tr>`).join('')
+    : '<tr><td colspan="3" style="padding:7px 12px;font-size:12px;color:#9ca3af">Not recorded yet: run supabase/manual/20261217100000_product_events.sql</td></tr>'
 
   // Portfolio stats
   const avgHealth = portfolioList.length
@@ -223,6 +236,27 @@ export async function GET(req: NextRequest) {
       </tr>
     </table>
 
+    <!-- Builds and how portfolios went live -->
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:8px">
+      <tr>
+        ${cell('Portfolios built', fmt(portfolioList.length), `+${fmt(buildsToday)} today · +${fmt(buildsWeek)} this week`)}
+        <td width="8"></td>
+        ${cell('Live now', fmt(totalPub), `${fmt(split.paid)} paid · ${fmt(split.freeGrant)} free grant · ${fmt(split.cohort)} cohort`)}
+      </tr>
+    </table>
+    <div style="font-size:11px;color:#6b7280;margin-bottom:20px">Built but not live: <strong>${fmt(builtNotLive)}</strong></div>
+
+    <!-- Funnel -->
+    <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px">Funnel (accounts reaching each step)</div>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;border:1px solid #e5e7eb;border-radius:8px">
+      <tr style="background:#f9fafb">
+        <th style="padding:7px 12px;font-size:10px;color:#6b7280;text-align:left;font-weight:600;text-transform:uppercase">Step</th>
+        <th style="padding:7px 12px;font-size:10px;color:#6b7280;text-align:right;font-weight:600;text-transform:uppercase">24 h</th>
+        <th style="padding:7px 12px;font-size:10px;color:#6b7280;text-align:right;font-weight:600;text-transform:uppercase">7 days</th>
+      </tr>
+      ${funnelHtml}
+    </table>
+
     <!-- Subscriptions -->
     <div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px">Subscriptions</div>
     <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px">
@@ -285,7 +319,7 @@ export async function GET(req: NextRequest) {
 
     <!-- Footer -->
     <div style="padding-top:16px;border-top:1px solid #e5e7eb;font-size:11px;color:#9ca3af;text-align:center">
-      Sent daily at 7:00 AM UTC · Hosted on Vercel ·
+      Sent daily at 06:00 UTC · Hosted on Vercel ·
       <a href="${APP_URL}" style="color:#0A66C2;text-decoration:none">liveportfolio.site</a>
     </div>
 
